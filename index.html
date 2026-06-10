@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutrition Platform — Competitive Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root,[data-theme="light"]{
+  --bg:#f4f3ef;--surface:#f9f8f5;--surface2:#ffffff;--surface-off:#ede9e2;
+  --divider:#dbd8d0;--border:#d0ccc3;
+  --text:#1e1c17;--text-m:#6e6b63;--text-f:#b0ada5;
+  --primary:#01696f;--primary-h:#0c4e54;--primary-hl:#d0e5e4;
+  --kids-accent:#e07b1a;--adult-accent:#1a4fa0;
+  --c0:#c8282a;--c1:#003d8f;--c2:#f7a800;--c3:#4a9d6f;--c4:#9b479f;--c5:#e05a00;--c6:#e30022;--c7:#c0392b;
+  --ca0:#1a4fa0;--ca1:#01696f;--ca2:#9b479f;--ca3:#c8282a;--ca4:#e05a00;--ca5:#4a9d6f;--ca6:#2c7bb6;--ca7:#7c3c9e;
+  --sh-sm:0 1px 3px rgba(30,28,23,.07);--sh-md:0 4px 14px rgba(30,28,23,.09);--sh-lg:0 12px 32px rgba(30,28,23,.12);
+  --r-sm:4px;--r-md:8px;--r-lg:12px;--r-xl:16px;
+  --sp1:.25rem;--sp2:.5rem;--sp3:.75rem;--sp4:1rem;--sp5:1.25rem;--sp6:1.5rem;--sp8:2rem;--sp10:2.5rem;--sp12:3rem;
+  --xs:.75rem;--sm:.875rem;--base:1rem;--lg:1.125rem;--xl:1.35rem;--2xl:1.75rem;
+  --font:'DM Sans','Helvetica Neue',sans-serif;--trans:160ms cubic-bezier(.16,1,.3,1);
+}
+[data-theme="dark"]{
+  --bg:#161512;--surface:#1c1b18;--surface2:#22211f;--surface-off:#1e1d1a;
+  --divider:#2a2925;--border:#363430;
+  --text:#d0cfcc;--text-m:#77756e;--text-f:#525049;
+  --primary:#4fa0a8;--primary-h:#2a8490;--primary-hl:#2a3a3b;
+  --kids-accent:#f0942a;--adult-accent:#4e7fd4;
+  --c0:#e05555;--c1:#5580d4;--c2:#e8b630;--c3:#5cbf85;--c4:#c077cb;--c5:#f07a30;--c6:#ff4060;--c7:#e85050;
+  --ca0:#4e7fd4;--ca1:#4fa0a8;--ca2:#c077cb;--ca3:#e05555;--ca4:#f07a30;--ca5:#5cbf85;--ca6:#5597d4;--ca7:#a86fdf;
+  --sh-sm:0 1px 3px rgba(0,0,0,.25);--sh-md:0 4px 14px rgba(0,0,0,.35);--sh-lg:0 12px 32px rgba(0,0,0,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{min-height:100dvh;font-family:var(--font);font-size:var(--base);color:var(--text);background:var(--bg);line-height:1.5}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-rows:auto auto 1fr;min-height:100dvh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--divider);padding:var(--sp3) var(--sp6);display:flex;align-items:center;justify-content:space-between;gap:var(--sp4);position:sticky;top:0;z-index:200;box-shadow:var(--sh-sm)}
+.tb-brand{display:flex;align-items:center;gap:var(--sp3)}
+.tb-title{font-size:var(--base);font-weight:700}
+.tb-sub{font-size:var(--xs);color:var(--text-m)}
+.theme-btn{width:32px;height:32px;border-radius:var(--r-md);background:var(--surface-off);display:flex;align-items:center;justify-content:center;color:var(--text-m);transition:all var(--trans)}
+.theme-btn:hover{background:var(--divider);color:var(--text)}
+
+/* ── MODE SLIDER BAR ── */
+.mode-bar{background:var(--bg);border-bottom:1px solid var(--divider);padding:var(--sp3) var(--sp6);display:flex;align-items:center;justify-content:center;gap:var(--sp5);position:sticky;top:57px;z-index:190}
+.mode-label{font-size:var(--sm);font-weight:600;letter-spacing:.01em;transition:all var(--trans);white-space:nowrap;cursor:pointer;user-select:none}
+.mode-label.active-label{opacity:1;font-weight:700}
+.mode-label.inactive-label{opacity:.35}
+.mode-label.kids{color:var(--kids-accent)}
+.mode-label.adult{color:var(--adult-accent)}
+.slider-wrap{background:var(--surface-off);border-radius:var(--r-xl);border:1px solid var(--border);padding:3px;cursor:pointer;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.slider-track{width:188px;height:30px;border-radius:calc(var(--r-xl) - 2px);position:relative;display:flex;align-items:center}
+.slider-thumb{height:100%;border-radius:calc(var(--r-xl) - 4px);display:flex;align-items:center;justify-content:center;font-size:var(--xs);font-weight:700;letter-spacing:.05em;text-transform:uppercase;transition:all .38s cubic-bezier(.16,1,.3,1);position:absolute;top:0;width:50%}
+.slider-thumb.kids{background:var(--kids-accent);color:#fff;left:0;box-shadow:0 2px 6px rgba(224,123,26,.4)}
+.slider-thumb.adult{background:var(--adult-accent);color:#fff;left:50%;box-shadow:0 2px 6px rgba(26,79,160,.4)}
+.mode-desc{font-size:var(--xs);color:var(--text-m);max-width:260px;text-align:center;line-height:1.4}
+
+/* ── CONTENT ── */
+.main-content{padding:var(--sp5);overflow-y:auto}
+.mode-panel{display:none}.mode-panel.active{display:block}
+
+/* ── TABS ── */
+.tab-nav{display:flex;gap:2px;background:var(--surface-off);padding:3px;border-radius:var(--r-lg);margin-bottom:var(--sp5);flex-wrap:wrap}
+.tab-btn{padding:var(--sp2) var(--sp3);font-size:var(--sm);font-weight:500;border-radius:var(--r-md);color:var(--text-m);transition:all var(--trans);white-space:nowrap}
+.tab-btn:hover{color:var(--text);background:var(--surface2)}
+.tab-btn.active{background:var(--surface2);color:var(--text);box-shadow:var(--sh-sm)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── GRID / CARDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp5)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--sp5)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp4)}
+.gfull{grid-column:1/-1}
+.card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp5);box-shadow:var(--sh-sm)}
+.ch{font-size:var(--xs);font-weight:700;color:var(--text-m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp4)}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;gap:var(--sp3);margin-bottom:var(--sp5)}
+.kpi-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp4);box-shadow:var(--sh-sm)}
+.kpi-co{display:flex;align-items:center;gap:var(--sp2);margin-bottom:var(--sp3)}
+.kpi-dot{width:9px;height:9px;border-radius:50%}
+.kpi-name{font-size:var(--sm);font-weight:600}
+.kpi-score{font-size:var(--2xl);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.kpi-sub{font-size:var(--xs);color:var(--text-m);margin-top:2px}
+.kpi-bar-bg{margin-top:var(--sp3);background:var(--surface-off);border-radius:var(--r-sm);height:5px;overflow:hidden}
+.kpi-bar{height:100%;border-radius:var(--r-sm)}
+
+/* ── TABLES ── */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:var(--sm)}
+th{text-align:left;font-size:var(--xs);font-weight:700;color:var(--text-m);text-transform:uppercase;letter-spacing:.04em;padding:var(--sp2) var(--sp3);border-bottom:2px solid var(--divider);background:var(--surface);white-space:nowrap}
+td{padding:var(--sp2) var(--sp3);border-bottom:1px solid var(--divider);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface-off)}
+.gr-row td{background:var(--surface-off)!important;font-weight:700;font-size:var(--xs);text-transform:uppercase;letter-spacing:.05em;color:var(--text-m);border-top:2px solid var(--divider)}
+
+/* ── SCORE CELLS ── */
+.sc-cell{display:flex;align-items:center;gap:var(--sp2)}
+.sc-val{font-weight:600;font-variant-numeric:tabular-nums;min-width:26px}
+.sc-bg{flex:1;background:var(--surface-off);border-radius:var(--r-sm);height:5px;overflow:hidden;min-width:40px}
+.sc-bar{height:100%;border-radius:var(--r-sm)}
+.s5{background:#01696f}.s4{background:#3a7d1e}.s3{background:#b05000}.s2{background:#a02060}.s1{background:#888}
+
+/* ── BADGE / TAG ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--r-sm);font-size:var(--xs);font-weight:600}
+.tag{display:inline-block;padding:2px 7px;border-radius:var(--r-sm);font-size:var(--xs);font-weight:600;background:var(--primary-hl);color:var(--primary)}
+.opp-hi{background:#d4efdd;color:#1a5c2e}
+.opp-md{background:#fde8cc;color:#7a3500}
+[data-theme="dark"] .opp-hi{background:#1f3d28;color:#5cbb7a}
+[data-theme="dark"] .opp-md{background:#3d2810;color:#e09040}
+
+/* ── INSIGHT ── */
+.insight{background:var(--primary-hl);border-left:3px solid var(--primary);border-radius:0 var(--r-md) var(--r-md) 0;padding:var(--sp3) var(--sp4);font-size:var(--sm);color:var(--text);margin-top:var(--sp4)}
+.insight strong{color:var(--primary)}
+
+/* ── OPP TILES ── */
+.opp-g{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp4);margin-bottom:var(--sp5)}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp5);margin-bottom:var(--sp5)}
+.prod-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-sm);display:flex;flex-direction:column;transition:box-shadow var(--trans)}
+.prod-card:hover{box-shadow:var(--sh-md)}
+.prod-visual{width:100%;height:170px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0;background:var(--surface-off)}
+.prod-visual img{width:100%;height:100%;object-fit:contain;padding:12px;transition:transform .3s ease}
+.prod-card:hover .prod-visual img{transform:scale(1.04)}
+.prod-visual-fallback{font-size:3rem;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.prod-meta{padding:var(--sp4);flex:1;display:flex;flex-direction:column;gap:var(--sp2)}
+.prod-brand{font-size:var(--xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-m)}
+.prod-name{font-size:var(--base);font-weight:700;line-height:1.3}
+.prod-tagline{font-size:var(--xs);color:var(--text-m);line-height:1.5;flex:1}
+.prod-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:var(--sp2)}
+.ptag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:var(--r-sm);font-size:var(--xs);font-weight:600;background:var(--surface-off);color:var(--text-m)}
+.ptag.protein{background:#dbeafe;color:#1e40af}
+.ptag.gut{background:#dcfce7;color:#166534}
+.ptag.cognitive{background:#f3e8ff;color:#6b21a8}
+.ptag.clean{background:#fef9c3;color:#854d0e}
+.ptag.lowsugar{background:#ffedd5;color:#9a3412}
+.ptag.fibre{background:#ecfdf5;color:#065f46}
+.ptag.bone{background:#fef3c7;color:#92400e}
+.ptag.carbon{background:#d1fae5;color:#065f46}
+.ptag.glp1{background:#ede9fe;color:#4c1d95}
+.ptag.plant{background:#d1fae5;color:#064e3b}
+.ptag.immune{background:#fee2e2;color:#991b1b}
+.ptag.muscle{background:#dbeafe;color:#1e3a8a}
+[data-theme="dark"] .ptag.protein{background:#1e3a8a30;color:#93c5fd}
+[data-theme="dark"] .ptag.gut{background:#16653430;color:#86efac}
+[data-theme="dark"] .ptag.cognitive{background:#6b21a830;color:#d8b4fe}
+[data-theme="dark"] .ptag.clean{background:#85480030;color:#fde68a}
+[data-theme="dark"] .ptag.lowsugar{background:#9a341230;color:#fdba74}
+[data-theme="dark"] .ptag.fibre{background:#05976030;color:#6ee7b7}
+[data-theme="dark"] .ptag.glp1{background:#4c1d9530;color:#c4b5fd}
+[data-theme="dark"] .ptag.plant{background:#06402030;color:#6ee7b7}
+[data-theme="dark"] .ptag.immune{background:#99101030;color:#fca5a5}
+[data-theme="dark"] .ptag.muscle{background:#1e3a8a30;color:#93c5fd}
+.prod-year{font-size:var(--xs);font-weight:700;color:var(--text-f);margin-top:auto;padding-top:var(--sp2);border-top:1px solid var(--divider)}
+.opp-tile{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp5)}
+.opp-title{font-size:var(--base);font-weight:600;margin-bottom:var(--sp2)}
+.opp-desc{font-size:var(--sm);color:var(--text-m);line-height:1.6}
+.opp-players{margin-top:var(--sp3);font-size:var(--xs);color:var(--text-m)}
+.opp-players span{font-weight:600;color:var(--text)}
+
+/* ── LEGEND ── */
+.legend{display:flex;flex-wrap:wrap;gap:var(--sp3);margin-bottom:var(--sp4)}
+.leg-i{display:flex;align-items:center;gap:var(--sp2);font-size:var(--xs);font-weight:500;color:var(--text-m)}
+.leg-d{width:9px;height:9px;border-radius:50%}
+
+/* ── SCALE ── */
+.scale-leg{display:flex;gap:var(--sp4);flex-wrap:wrap;margin-bottom:var(--sp4);font-size:var(--xs);color:var(--text-m)}
+.sl-i{display:flex;align-items:center;gap:4px}
+.sl-d{width:9px;height:9px;border-radius:2px}
+
+/* ── DEEP DIVE BLOCKS ── */
+.dd-block{border-left:3px solid var(--border);padding-left:var(--sp3);margin-bottom:var(--sp3)}
+.dd-title{font-weight:600;font-size:var(--sm);margin-bottom:3px}
+.dd-body{font-size:var(--xs);color:var(--text-m);line-height:1.6}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.g2,.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.g2,.g3,.opp-g{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:560px){.kpi-grid{grid-template-columns:1fr!important}.tb-sub{display:none}.main-content{padding:var(--sp3)}.mode-bar{gap:var(--sp3)}.mode-desc{display:none}.slider-track{width:140px!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="tb-brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="Nutrition logo">
+      <circle cx="14" cy="14" r="12" fill="var(--primary)" opacity=".15"/>
+      <circle cx="14" cy="14" r="7.5" fill="var(--primary)" opacity=".3"/>
+      <path d="M8 14C8 10.5 11 8.5 14 8.5S20 10.5 20 14 17 19.5 14 19.5 8 17.5 8 14Z" fill="var(--primary)"/>
+      <path d="M14 6.5V5M19.3 9L20.5 8" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="tb-title">Nutrition Platform — Competitive Intelligence</div>
+      <div class="tb-sub">Kids &amp; Adult · 8 Companies · May 2026</div>
+    </div>
+  </div>
+  <button class="theme-btn" data-theme-toggle aria-label="Toggle dark mode">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+  </button>
+</header>
+
+<!-- MODE SLIDER BAR -->
+<div class="mode-bar">
+  <span class="mode-label kids active-label" id="kidsLabel" onclick="setMode('kids')">Kids Nutrition</span>
+  <div class="slider-wrap" id="modeSlider" role="switch" aria-checked="false" tabindex="0">
+    <div class="slider-track">
+      <div class="slider-thumb kids" id="sliderThumb">Kids</div>
+    </div>
+  </div>
+  <span class="mode-label adult inactive-label" id="adultLabel" onclick="setMode('adult')">Adult Nutrition</span>
+  <div class="mode-desc" id="modeDesc">Viewing: <strong>Kids nutrition</strong> — scored on children's portfolio, probiotic/HMO science &amp; family trust for ages 0–15.</div>
+</div>
+
+<main class="main-content">
+
+<!-- ══════════════════════════════════════════════════════
+     KIDS MODE
+══════════════════════════════════════════════════════ -->
+<div id="kidsMode" class="mode-panel active">
+  <nav class="tab-nav" id="kidsTabNav">
+    <button class="tab-btn active" data-tab="k-overview">Overview</button>
+    <button class="tab-btn" data-tab="k-scorecard">Scorecard</button>
+    <button class="tab-btn" data-tab="k-trends">Trend Alignment</button>
+    <button class="tab-btn" data-tab="k-financials">Financials &amp; R&D</button>
+    <button class="tab-btn" data-tab="k-geo">Geographic</button>
+    <button class="tab-btn" data-tab="k-asian">Asian Players</button>
+    <button class="tab-btn" data-tab="k-opp">Opportunities</button>
+    <button class="tab-btn" data-tab="k-newprod">New Products</button>
+  </nav>
+
+  <!-- K: OVERVIEW -->
+  <div id="k-overview" class="tab-panel active">
+    <div style="font-size:var(--xs);font-weight:700;color:var(--text-m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp3);padding-bottom:var(--sp2);border-bottom:2px solid var(--divider)">Western Majors</div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)" id="k-kpi-west"></div>
+    <div style="font-size:var(--xs);font-weight:700;color:var(--text-m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp3);padding-bottom:var(--sp2);border-bottom:2px solid var(--divider)">Asian Challengers</div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:var(--sp5)" id="k-kpi-asian"></div>
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card"><div class="ch">Radar — 5-Dimension Profile</div><div class="legend" id="k-legend-ov"></div><div style="height:320px"><canvas id="k-radar"></canvas></div></div>
+      <div class="card"><div class="ch">Dimension Scores — Grouped Bar</div><div style="height:380px"><canvas id="k-bar"></canvas></div></div>
+    </div>
+    <div class="card gfull"><div class="ch">Strategic Positioning Summary</div><div class="tbl"><table><thead><tr><th>Company</th><th>HQ / Type</th><th>Core Strategy</th><th>Strongest Pillar</th><th>Biggest Gap</th><th>Key Kids Brands</th><th>Watch Signal</th></tr></thead><tbody id="k-strat-body"></tbody></table></div></div>
+  </div>
+
+  <!-- K: SCORECARD -->
+  <div id="k-scorecard" class="tab-panel">
+    <div class="scale-leg"><div class="sl-i"><div class="sl-d s5"></div>5=Best-in-class</div><div class="sl-i"><div class="sl-d s4"></div>4=Strong</div><div class="sl-i"><div class="sl-d s3"></div>3=Moderate</div><div class="sl-i"><div class="sl-d s2"></div>2=Weak</div></div>
+    <div class="card gfull" style="margin-bottom:var(--sp5)"><div class="ch">Full Scorecard — 15 Metrics × 8 Companies</div><div class="tbl"><table><thead><tr><th style="min-width:190px">Dimension / Metric</th><th>Nestlé</th><th>Danone</th><th>Arla</th><th>FrieslandC.</th><th>Yoplait/GM</th><th>Morinaga</th><th>Yakult</th><th>China Majors</th></tr></thead><tbody id="k-sc-body"></tbody></table></div></div>
+    <div class="card gfull"><div class="ch">Dimension Averages — Horizontal Bar</div><div style="height:380px"><canvas id="k-dim-bar"></canvas></div></div>
+  </div>
+
+  <!-- K: TRENDS -->
+  <div id="k-trends" class="tab-panel">
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card"><div class="ch">Trend Alignment Heatmap</div><div class="tbl"><table><thead><tr><th>Trend</th><th>Nestlé</th><th>Danone</th><th>Arla</th><th>FrieslandC.</th><th>Yoplait/GM</th><th>Morinaga</th><th>Yakult</th><th>China Majors</th></tr></thead><tbody id="k-trend-body"></tbody></table></div></div>
+      <div class="card"><div class="ch">Trend Radar</div><div style="height:380px"><canvas id="k-trend-radar"></canvas></div></div>
+    </div>
+    <div class="card gfull"><div class="ch">Trend Context — Consumer Signals</div><div class="g3" style="gap:var(--sp4)" id="k-trend-context"></div></div>
+  </div>
+
+  <!-- K: FINANCIALS -->
+  <div id="k-financials" class="tab-panel">
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card"><div class="ch">Operating Margin (%)</div><div style="height:300px"><canvas id="k-fin"></canvas></div></div>
+      <div class="card"><div class="ch">R&amp;D Spend &amp; Patent Depth</div><div style="height:300px"><canvas id="k-rd"></canvas></div><div class="insight"><strong>Morinaga Milk:</strong> Revenue ¥561B (~€3.6B), OM 5.3% FY2025; targets ≥7% OM by FY2029. Strongest patent depth per revenue in the set — three proprietary probiotic strains. <strong>China Majors:</strong> Feihe RMB 19.5B; Mengniu H1 2025 op. profit +13.4%; H&H/Biostime BNC +44.3% Q1 2025.</div></div>
+    </div>
+    <div class="card gfull"><div class="ch">Financial Snapshot</div><div class="tbl"><table><thead><tr><th>Company</th><th>Revenue (latest)</th><th>Op. Margin</th><th>Growth</th><th>Kids Share (est.)</th><th>R&D (est.)</th><th>Key Signal</th></tr></thead><tbody id="k-fin-body"></tbody></table></div></div>
+  </div>
+
+  <!-- K: GEO -->
+  <div id="k-geo" class="tab-panel">
+    <div class="card gfull" style="margin-bottom:var(--sp5)"><div class="ch">Geographic Presence Heatmap (1=Limited → 5=Dominant)</div><div class="tbl"><table><thead><tr><th>Region</th><th>Nestlé</th><th>Danone</th><th>Arla</th><th>FrieslandC.</th><th>Yoplait/GM</th><th>Morinaga</th><th>Yakult</th><th>China Majors</th></tr></thead><tbody id="k-geo-body"></tbody></table></div></div>
+    <div class="card gfull"><div class="ch">Geographic Radar</div><div class="legend" id="k-geo-leg"></div><div style="height:400px"><canvas id="k-geo-radar"></canvas></div></div>
+  </div>
+
+  <!-- K: ASIAN -->
+  <div id="k-asian" class="tab-panel">
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--sp2);margin-bottom:var(--sp4)"><div style="width:13px;height:13px;border-radius:50%;background:var(--c5)"></div><div style="font-size:var(--lg);font-weight:700">Morinaga Milk</div><div style="font-size:var(--xs);color:var(--text-m);margin-left:auto">Tokyo · TSE 2264</div></div>
+        <div class="dd-block" style="border-color:var(--c5)"><div class="dd-title">🦠 BB-536 — Flagship Probiotic (40+ Years, 280+ Studies)</div><div class="dd-body"><strong>Bifidobacterium longum BB536</strong> — isolated 1969; the most evidence-backed single strain in the competitive set with <strong>280+ clinical studies</strong> and commercial use in <strong>30+ countries</strong>. FOSHU approved Japan (1996); FDA GRAS (foods 2009, infant formula 2019); ANVISA Brazil gut health claim (2024); China New Food Ingredient for infant &amp; toddler foods (2022). Proven: gut health, immune modulation, anti-allergy, elderly gut microbiota. Used in Chil-kid formula (SE Asia) and new Bifidobacterium Powder BB536 supplement (hospital channel, Japan 2024).</div></div>
+<div class="dd-block" style="border-color:var(--c5)"><div class="dd-title">🔬 Full Probiotic Stack: M-63 · LAC-Shield · MCC1274</div><div class="dd-body"><strong>M-63</strong> (infant gut bifidobacteria colonisation), <strong>MCC1849/LAC-Shield</strong> (heat-killed postbiotic, immune — 1,000+ licensed products), <strong>MCC1274</strong> (world's first probiotic for cognitive function — Vitafoods 2025). Four-strain portfolio with no equivalent in the competitive set.</div></div>
+        <div class="dd-block" style="border-color:var(--c5)"><div class="dd-title">🥛 Protein + Low-Sugar Kids Formula</div><div class="dd-body">Chil-kid (Malaysia) — sucrose-free, high calcium/vitamin D. Mt. RAINIER protein dairy expanding in Japan &amp; Vietnam (MNFV). Fat-free + immune-support SKUs growing in SE Asia.</div></div>
+        <div class="dd-block" style="border-color:var(--c5)"><div class="dd-title">🧠 Cognitive / Gut-Brain Axis</div><div class="dd-body">MCC1274 is the most science-differentiated asset in the competitive set for kids and aging. Gut-brain axis research pipeline gives Morinaga unique crossover appeal for kids focus/memory &amp; adult healthy aging.</div></div>
+        <div class="insight"><strong>Watch:</strong> MCC1274 global commercialisation — the cognitive-gut angle is the biggest patent-backed differentiator vs all 7 peers.</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--sp2);margin-bottom:var(--sp4)"><div style="width:13px;height:13px;border-radius:50%;background:var(--c6)"></div><div style="font-size:var(--lg);font-weight:700">Yakult Honsha</div><div style="font-size:var(--xs);color:var(--text-m);margin-left:auto">Tokyo · TSE 2267</div></div>
+        <div class="dd-block" style="border-color:var(--c6)"><div class="dd-title">🦠 Gut Health Core Identity</div><div class="dd-body"><strong>L. casei Shirota</strong> — 100+ countries, 10B+ cells/bottle, most documented kids probiotic globally. #1 probiotic brand by consumer recognition (World Branding Awards 2025). Shin Chan constipation campaign (Japan/India/APAC 2025).</div></div>
+        <div class="dd-block" style="border-color:var(--c6)"><div class="dd-title">🍬 Low-Sugar Risk</div><div class="dd-body">Core Yakult = 10g sugar per 80ml bottle — direct HFSS/SDIL vulnerability (UK proposed April 2027). Yakult Light exists but weak awareness for kids context. Sugar reformulation is #1 strategic risk.</div></div>
+        <div class="dd-block" style="border-color:var(--c6)"><div class="dd-title">🌱 New: Soy Force / Diversification</div><div class="dd-body">New plant-based soy milk range ("Soy Force") launched to diversify beyond dairy probiotics. Geographically: strong Japan, Mexico, Brazil, Indonesia, India; home-delivery model builds trust.</div></div>
+        <div class="insight"><strong>Watch:</strong> "Yakult for Kids" reformulated variant — lower sugar + HMO/prebiotic fibre — would be obvious response to HFSS legislation.</div>
+      </div>
+    </div>
+    <div class="card gfull">
+      <div style="display:flex;align-items:center;gap:var(--sp2);margin-bottom:var(--sp4)"><div style="width:13px;height:13px;border-radius:50%;background:var(--c7)"></div><div style="font-size:var(--lg);font-weight:700">China Majors — Feihe · Mengniu / Yili · H&amp;H / Biostime</div></div>
+      <div class="g3" style="gap:var(--sp5)">
+        <div><div style="font-weight:700;font-size:var(--sm);margin-bottom:var(--sp3);border-bottom:2px solid var(--divider);padding-bottom:var(--sp2)">中国飞鹤 China Feihe</div>
+          <div class="dd-block"><div class="dd-title">HMO Fortification</div><div class="dd-body">Largest China IMF player (17.5% share 2025). Major HMO capacity expansion Feb 2024. "Zhuoran" kids milk — lactoferrin + probiotics BB-12. Super-premium Astrobaby. Birth rate recovery: +520K births in 2024.</div></div>
+          <div class="dd-block"><div class="dd-title">Diversification</div><div class="dd-body">Adult dairy +23.4%; dietary supplements via US Vitamin World. Revenue RMB 19.5B (FY23 despite −8.3% on birth rate); e-commerce now ~20% of sales.</div></div>
+        </div>
+        <div><div style="font-weight:700;font-size:var(--sm);margin-bottom:var(--sp3);border-bottom:2px solid var(--divider);padding-bottom:var(--sp2)">蒙牛 Mengniu · 伊利 Yili</div>
+          <div class="dd-block"><div class="dd-title">HMO + Protein Innovation</div><div class="dd-body">Mengniu Shiny Meadow HMO kids milk launched H1 2025. Yili QQ Star — lactoferrin, probiotics, high calcium. 100+ new products H1 2025. Op. profit +13.4% YoY.</div></div>
+          <div class="dd-block"><div class="dd-title">Speed to Market</div><div class="dd-body">Fastest new-product pipeline in global dairy. Revenue Mengniu RMB 41.6B H1 2025. Clean-label less relevant — fortification &amp; premium science dominate.</div></div>
+        </div>
+        <div><div style="font-weight:700;font-size:var(--sm);margin-bottom:var(--sp3);border-bottom:2px solid var(--divider);padding-bottom:var(--sp2)">健合 H&amp;H Group (Biostime)</div>
+          <div class="dd-block"><div class="dd-title">Microbiome + Digital</div><div class="dd-body">BNC +44.3% Q1 2025. 15.6% super-premium China IMF share. Tmall/Little Red Book AI product recommendation most advanced digital ecosystem in the set.</div></div>
+          <div class="dd-block"><div class="dd-title">International</div><div class="dd-body">Swisse Wellness (AUD 1.67B acquired), SE Asia, India, ME expansion. Target 45% revenue international. Zesty Paws pet nutrition targeting 15% group revenue.</div></div>
+        </div>
+      </div>
+      <div class="insight">79% of Chinese parents self-sufficient health managers — product trust, safety certification (GB standards) and science credibility more important than clean-label. AI-driven formula recommendation is already table stakes in China.</div>
+    </div>
+  </div>
+
+  <!-- K: OPPORTUNITIES -->
+  <div id="k-opp" class="tab-panel">
+    <div class="opp-g" id="k-opp-grid"></div>
+    <div class="card gfull"><div class="ch">Opportunity Bubble Matrix</div><div style="height:360px"><canvas id="k-bubble"></canvas></div><div class="insight">Bubble size = market opportunity scale. Top-right = highest priority. Sources: Mintel Gen Alpha (2025), Mintel Specialised Nutrition (2025), Euromonitor H&amp;W (2025), Innova China (2026).</div></div>
+  </div>
+
+  <!-- K: NEW PRODUCTS -->
+  <div id="k-newprod" class="tab-panel">
+    <div class="insight" style="margin-bottom:var(--sp5)">Products launched 2023–2026 mapped to key trends: Protein · Fibre/HMO · Clean Label · Gut Health · Low Sugar · Cognitive · Low Carbon. Sources: company press releases, NutraIngredients, FoodNavigator, Mintel GNPD.</div>
+    <div class="prod-grid" id="k-prod-grid"></div>
+  </div>
+</div><!-- /kidsMode -->
+
+<!-- ══════════════════════════════════════════════════════
+     ADULT MODE
+══════════════════════════════════════════════════════ -->
+<div id="adultMode" class="mode-panel">
+  <nav class="tab-nav" id="adultTabNav">
+    <button class="tab-btn active" data-tab="a-overview">Overview</button>
+    <button class="tab-btn" data-tab="a-scorecard">Scorecard</button>
+    <button class="tab-btn" data-tab="a-trends">Trend Alignment</button>
+    <button class="tab-btn" data-tab="a-financials">Financials &amp; R&D</button>
+    <button class="tab-btn" data-tab="a-geo">Geographic</button>
+    <button class="tab-btn" data-tab="a-asian">Asian Players</button>
+    <button class="tab-btn" data-tab="a-opp">Opportunities</button>
+    <button class="tab-btn" data-tab="a-newprod">New Products</button>
+  </nav>
+
+  <!-- A: OVERVIEW -->
+  <div id="a-overview" class="tab-panel active">
+    <div style="font-size:var(--xs);font-weight:700;color:var(--adult-accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp3);padding-bottom:var(--sp2);border-bottom:2px solid var(--adult-accent)">Adult / Senior Nutrition Platform — Top 8 Players</div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)" id="a-kpi-top"></div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:var(--sp5)" id="a-kpi-bot"></div>
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card"><div class="ch">Radar — 5-Dimension Profile</div><div class="legend" id="a-legend-ov"></div><div style="height:320px"><canvas id="a-radar"></canvas></div></div>
+      <div class="card"><div class="ch">Dimension Scores — Grouped Bar</div><div style="height:380px"><canvas id="a-bar"></canvas></div></div>
+    </div>
+    <div class="card gfull"><div class="ch">Strategic Positioning Summary</div><div class="tbl"><table><thead><tr><th>Company</th><th>HQ</th><th>Adult Nutrition Core Strategy</th><th>Strongest Pillar</th><th>Biggest Gap</th><th>Key Adult Brands</th><th>Watch Signal</th></tr></thead><tbody id="a-strat-body"></tbody></table></div></div>
+  </div>
+
+  <!-- A: SCORECARD -->
+  <div id="a-scorecard" class="tab-panel">
+    <div class="scale-leg"><div class="sl-i"><div class="sl-d s5"></div>5=Best-in-class</div><div class="sl-i"><div class="sl-d s4"></div>4=Strong</div><div class="sl-i"><div class="sl-d s3"></div>3=Moderate</div><div class="sl-i"><div class="sl-d s2"></div>2=Weak</div></div>
+    <div class="card gfull" style="margin-bottom:var(--sp5)"><div class="ch">Full Scorecard — 15 Metrics × 8 Companies (Adult Lens)</div><div class="tbl"><table><thead><tr><th style="min-width:190px">Dimension / Metric</th><th>Abbott</th><th>Nestlé NHS</th><th>Danone SN</th><th>Fresenius Kabi</th><th>FrieslandC. Ingr.</th><th>Yakult</th><th>Morinaga</th><th>Amway/Herbalife</th></tr></thead><tbody id="a-sc-body"></tbody></table></div></div>
+    <div class="card gfull"><div class="ch">Dimension Averages</div><div style="height:380px"><canvas id="a-dim-bar"></canvas></div></div>
+  </div>
+
+  <!-- A: TRENDS -->
+  <div id="a-trends" class="tab-panel">
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card"><div class="ch">Trend Alignment Heatmap</div><div class="tbl"><table><thead><tr><th>Trend</th><th>Abbott</th><th>Nestlé NHS</th><th>Danone SN</th><th>Fresenius Kabi</th><th>FrieslandC.</th><th>Yakult</th><th>Morinaga</th><th>Amway/Herbalife</th></tr></thead><tbody id="a-trend-body"></tbody></table></div></div>
+      <div class="card"><div class="ch">Trend Radar</div><div style="height:380px"><canvas id="a-trend-radar"></canvas></div></div>
+    </div>
+    <div class="card gfull"><div class="ch">Adult Nutrition Trend Context</div><div class="g3" style="gap:var(--sp4)" id="a-trend-ctx"></div></div>
+  </div>
+
+  <!-- A: FINANCIALS -->
+  <div id="a-financials" class="tab-panel">
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card"><div class="ch">Operating Margin (%)</div><div style="height:300px"><canvas id="a-fin"></canvas></div></div>
+      <div class="card"><div class="ch">R&amp;D Spend &amp; Scale</div><div style="height:300px"><canvas id="a-rd"></canvas></div><div class="insight"><strong>Abbott:</strong> Adult Nutrition $4.4B (2024), 9% organic growth, Ensure >$3B alone. Targeting 7.5–8.5% organic growth 2025. <strong>Nestlé NHS:</strong> Merging with Nestlé Nutrition; combined NHS+ELN is a top-3 global clinical nutrition platform. <strong>Fresenius Kabi:</strong> €22.6B group revenue FY25; Kabi nutrition segment strong margin recovery.</div></div>
+    </div>
+    <div class="card gfull"><div class="ch">Financial Snapshot — Adult Nutrition</div><div class="tbl"><table><thead><tr><th>Company</th><th>Revenue (Adult/Total)</th><th>Op. Margin</th><th>Growth</th><th>Adult Rev Share</th><th>R&D (est.)</th><th>Key Signal</th></tr></thead><tbody id="a-fin-body"></tbody></table></div></div>
+  </div>
+
+  <!-- A: GEO -->
+  <div id="a-geo" class="tab-panel">
+    <div class="card gfull" style="margin-bottom:var(--sp5)"><div class="ch">Geographic Presence (Adult Nutrition)</div><div class="tbl"><table><thead><tr><th>Region</th><th>Abbott</th><th>Nestlé NHS</th><th>Danone SN</th><th>Fresenius Kabi</th><th>FrieslandC.</th><th>Yakult</th><th>Morinaga</th><th>Amway/Herbalife</th></tr></thead><tbody id="a-geo-body"></tbody></table></div></div>
+    <div class="card gfull"><div class="ch">Geographic Radar — Adult</div><div class="legend" id="a-geo-leg"></div><div style="height:400px"><canvas id="a-geo-radar"></canvas></div></div>
+  </div>
+
+  <!-- A: ASIAN -->
+  <div id="a-asian" class="tab-panel">
+    <div class="g2" style="margin-bottom:var(--sp5)">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--sp2);margin-bottom:var(--sp4)"><div style="width:13px;height:13px;border-radius:50%;background:#e30022"></div><div style="font-size:var(--lg);font-weight:700">Yakult Honsha</div><div style="font-size:var(--xs);color:var(--text-m);margin-left:auto">Tokyo &middot; TSE 2267</div></div>
+        <div class="dd-block" style="border-color:#e30022"><div class="dd-title">&#129422; Yakult 1000 — Premium Healthy Aging Platform</div><div class="dd-body"><strong>Yakult 1000</strong> — 100B L. casei Shirota cells/bottle (10x standard Yakult). Fastest-growing premium adult gut health product in Japan 2024–25. Targets insomnia, stress resilience, gut-immune axis in adults 30–70. Rolling out Singapore, Taiwan, APAC; trial launches UK &amp; US 2025–26.</div></div>
+        <div class="dd-block" style="border-color:#e30022"><div class="dd-title">&#127807; Diversification: Soy Force &amp; Beauty-Inside</div><div class="dd-body">Soy Force plant-based beverage (Japan 2025) targeting adult wellness. "Joie de Vivre" ingestible beauty platform (hyaluronic acid + L. casei) via Japan DTC. Adult formats lower sugar than kids products — lower HFSS/regulatory risk.</div></div>
+        <div class="dd-block" style="border-color:#e30022"><div class="dd-title">&#128200; Financials &amp; Scale</div><div class="dd-body">Revenue ~¥500B / ~€3.2B FY25. Op. margin ~6%. Volume: 42.6M bottles/day, 100+ countries. Home-delivery model in 34 countries drives loyalty &amp; recurring revenue. Yakult 1000 premium pricing improving product mix.</div></div>
+        <div class="insight"><strong>Key gap:</strong> No clinical nutrition, hospital channel, or enteral/parenteral products — pure consumer wellness. Core strength: trust + habit-formation for the 40–65 preventative healthy aging cohort.</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--sp2);margin-bottom:var(--sp4)"><div style="width:13px;height:13px;border-radius:50%;background:#f7a800"></div><div style="font-size:var(--lg);font-weight:700">Morinaga Milk</div><div style="font-size:var(--xs);color:var(--text-m);margin-left:auto">Tokyo &middot; TSE 2264</div></div>
+        <div class="dd-block" style="border-color:#f7a800"><div class="dd-title">&#129854; BB-536 — Core Revenue Platform (40+ Years, 280+ Studies)</div><div class="dd-body"><strong>B. longum BB536</strong> — the most commercially important asset in Morinaga's portfolio. <strong>280+ clinical studies</strong>; 30+ country commercial footprint. Proven in adults &amp; elderly: bowel regularity, immune modulation (influenza prevention), anti-allergy, gut microbiota improvement in patients 65+. FOSHU Japan, FDA GRAS, ANVISA Brazil (2024 gut health claim). Latest: <em>Puresu</em> fermented BB536 drink (fatigue + belly fat + gut — Japan 2024); <em>Bifidus Yogurt Bone Density</em> drink (BB536 + maltobionic acid for women 50+ — Japan 2024); <em>Bifidobacterium Powder BB536</em> (50B CFU/stick, hospital channel — June 2024).</div></div>
+        <div class="dd-block" style="border-color:#f7a800"><div class="dd-title">&#129504; MCC1274 — Cognitive Health (World First)</div><div class="dd-body">Heat-killed <em>L. plantarum</em> MCC1274 — first single probiotic strain with clinical evidence for cognitive function (processing speed, memory). Vitafoods Innovation Award 2025. Targeting mild cognitive impairment prevention for adults 50+. European &amp; APAC licensing underway.</div></div>
+        <div class="dd-block" style="border-color:#f7a800"><div class="dd-title">&#128737; LAC-Shield (MCC1849) — Postbiotic Immune Platform</div><div class="dd-body">Heat-killed postbiotic for adult immune health — used in 1,000+ products across Japan &amp; SE Asia; no refrigeration. Adopted by Kellogg's, major pharma &amp; food companies as B2B ingredient. Strongest adult postbiotic commercial platform in the competitive set.</div></div>
+        <div class="dd-block" style="border-color:#f7a800"><div class="dd-title">&#129371; Mt. RAINIER Protein + Senior Healthcare Range</div><div class="dd-body">Mt. RAINIER premium protein dairy beverages growing in Japan; high-protein format aligns to GLP-1 companion trend. Healthcare division targeting hospital-adjacent channels. Target: ≥7% operating margin FY2029 (+180bps from current 5.3%).</div></div>
+        <div class="insight"><strong>Strategic thesis:</strong> The gut-brain axis (MCC1274 cognitive + MCC1849 immune postbiotic) gives Morinaga the most scientifically differentiated platform for healthy aging globally — far ahead of any Western player in probiotic IP for cognitive function.</div>
+      </div>
+    </div>
+    <div class="card gfull" style="margin-bottom:var(--sp5)">
+      <div style="font-size:var(--lg);font-weight:700;margin-bottom:var(--sp4)">China Adult Nutrition Players</div>
+      <div class="g3" style="gap:var(--sp5)">
+        <div>
+          <div style="font-weight:700;font-size:var(--sm);margin-bottom:var(--sp3);border-bottom:2px solid var(--divider);padding-bottom:var(--sp2);color:#c8282a">China Feihe &#20013;&#22269;&#39134;&#40483;</div>
+          <div class="dd-block"><div class="dd-title">Adult Dairy Pivot</div><div class="dd-body">Adult dairy revenue +23.4% YoY as birth rate pressure forces diversification. High-calcium, lactoferrin + probiotic adult milk powder. US Vitamin World acquisition adds DTC dietary supplement expertise targeting 35–65 cohort. Revenue RMB 19.5B FY23.</div></div>
+          <div class="dd-block"><div class="dd-title">E-commerce + AI Sales</div><div class="dd-body">E-commerce ~20% of revenue. AI-driven product recommendation on Tmall. Building nutritional advisor chatbot for metabolic health management.</div></div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:var(--sm);margin-bottom:var(--sp3);border-bottom:2px solid var(--divider);padding-bottom:var(--sp2);color:#01696f">&#33945;&#29275; Mengniu &middot; &#20234;&#21033; Yili</div>
+          <div class="dd-block"><div class="dd-title">Functional Adult Dairy</div><div class="dd-body">Mengniu "Optimum Start" adult high-protein range; Yili Satine + Pure Milk (calcium/vitamin D, 45+). Both piloting gut health adult yogurt with postbiotic claims (Q1 2026). Revenue Mengniu RMB 83B+. Op. profit +13.4% H1 2025.</div></div>
+          <div class="dd-block"><div class="dd-title">Speed to Healthy Aging</div><div class="dd-body">100+ new adult products H1 2025. Leucine-enriched muscle preservation formats targeting 55+ — fastest-growing sub-segment. China tailwind: 300M+ adults 60+ by 2030.</div></div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:var(--sm);margin-bottom:var(--sp3);border-bottom:2px solid var(--divider);padding-bottom:var(--sp2);color:#9b479f">&#20581;&#21512; H&amp;H Group / Swisse</div>
+          <div class="dd-block"><div class="dd-title">Supplements + Wellness Platform</div><div class="dd-body">Swisse Wellness (AUD 1.67B platform): adult vitamins, collagen, sleep, immunity — best-seller in China 40+ premium supplement market via Tmall. Target 45% international revenue. BNC adult nutrition +44.3% Q1 2025.</div></div>
+          <div class="dd-block"><div class="dd-title">Digital Health AI Leadership</div><div class="dd-body">Most advanced AI health recommendation in competitive set — Xiaohongshu personalised supplement stacks. Building metabolic health digital coach integrating CGM data with supplement protocols.</div></div>
+        </div>
+      </div>
+      <div class="insight">China context: 300M+ adults 60+ by 2030 = world's largest aging nutrition market by 2035. Adult nutrition CAGR in China ~8.5% vs global 6.6%. AI-driven personalisation and clinical-grade muscle preservation are fastest-growing segments. Western players (Abbott, Nestlé NHS) win on clinical credibility; Asian players win on speed, digital &amp; personalisation.</div>
+    </div>
+    <div class="card gfull">
+      <div class="ch">Asian vs Western — Capability Comparison in Adult Nutrition</div>
+      <div class="tbl"><table>
+        <thead><tr><th>Capability</th><th>Yakult</th><th>Morinaga</th><th>China Majors</th><th>Abbott</th><th>Nestl&eacute; NHS</th><th>Danone SN</th><th>Fresenius Kabi</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">Gut Health Science</td><td><div class="badge opp-hi">5/5 — L. casei</div></td><td><span class="tag">4/5 — synbiotic</span></td><td><span style="color:var(--text-m)">3/5 — growing</span></td><td><span style="color:var(--text-m)">3/5</span></td><td><span style="color:var(--text-m)">3.5/5</span></td><td><div class="badge opp-hi">4.5/5 — Activia</div></td><td><span style="color:var(--text-m)">2.5/5</span></td></tr>
+          <tr><td style="font-weight:600">Cognitive Nutrition</td><td><span style="color:var(--text-m)">3/5 — limited</span></td><td><div class="badge opp-hi">5/5 — MCC1274</div></td><td><span style="color:var(--text-m)">3/5 — growing</span></td><td><span style="color:var(--text-m)">3/5</span></td><td><span class="tag">4/5 — Peptamen</span></td><td><span style="color:var(--text-m)">3.5/5</span></td><td><span style="color:var(--text-m)">2.5/5</span></td></tr>
+          <tr><td style="font-weight:600">GLP-1 Companion</td><td><span style="color:var(--text-m)">2/5</span></td><td><span style="color:var(--text-m)">3/5 — protein</span></td><td><span style="color:var(--text-m)">3/5 — early</span></td><td><div class="badge opp-hi">5/5 — Ensure explicit</div></td><td><span class="tag">4/5 — Boost</span></td><td><span style="color:var(--text-m)">3.5/5</span></td><td><span style="color:var(--text-m)">3/5</span></td></tr>
+          <tr><td style="font-weight:600">AI / Personalisation</td><td><span style="color:var(--text-m)">2/5</span></td><td><span style="color:var(--text-m)">2.5/5</span></td><td><div class="badge opp-hi">5/5 — AI-first</div></td><td><span class="tag">4.5/5 — Lingo CGM</span></td><td><span style="color:var(--text-m)">4/5</span></td><td><span style="color:var(--text-m)">3/5</span></td><td><span style="color:var(--text-m)">2.5/5</span></td></tr>
+          <tr><td style="font-weight:600">Clinical / Hospital Channel</td><td><span style="color:var(--text-m)">2/5</span></td><td><span style="color:var(--text-m)">2.5/5</span></td><td><span style="color:var(--text-m)">2/5</span></td><td><div class="badge opp-hi">5/5 — dominant</div></td><td><div class="badge opp-hi">5/5 — pure clinical</div></td><td><span class="tag">4.5/5 — Nutricia</span></td><td><div class="badge opp-hi">5/5 — pure clinical</div></td></tr>
+          <tr><td style="font-weight:600">Postbiotic Innovation</td><td><span style="color:var(--text-m)">3/5</span></td><td><div class="badge opp-hi">5/5 — LAC-Shield</div></td><td><span style="color:var(--text-m)">3/5</span></td><td><span style="color:var(--text-m)">2.5/5</span></td><td><span style="color:var(--text-m)">3/5</span></td><td><span class="tag">4/5 — Activia</span></td><td><span style="color:var(--text-m)">2/5</span></td></tr>
+          <tr><td style="font-weight:600">Sarcopenia / Aging Protein</td><td><span style="color:var(--text-m)">2.5/5</span></td><td><span class="tag">4/5 — Mt. RAINIER</span></td><td><span class="tag">4/5 — speed</span></td><td><div class="badge opp-hi">5/5 — Ensure Gold</div></td><td><div class="badge opp-hi">5/5 — Boost</div></td><td><span class="tag">4/5</span></td><td><span style="color:var(--text-m)">3.5/5</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- A: OPPORTUNITIES -->
+  <div id="a-opp" class="tab-panel">
+    <div class="opp-g" id="a-opp-grid"></div>
+    <div class="card gfull"><div class="ch">Opportunity Bubble Matrix — Adult</div><div style="height:360px"><canvas id="a-bubble"></canvas></div><div class="insight">Adult nutrition market: $468B (2024) → $944B by 2035, CAGR 6.6% (Market Research Future). Senior nutrition: $21B (2024) → $30B (2030), CAGR 5.8%. Clinical nutrition: $34B (2025) → $51B (2033). Sources: Grand View Research, Precedence Research, Arizton.</div></div>
+  </div>
+
+  <!-- A: NEW PRODUCTS -->
+  <div id="a-newprod" class="tab-panel">
+    <div class="insight" style="margin-bottom:var(--sp5)">Products launched 2023–2026 mapped to key adult trends: Protein / GLP-1 · Gut Health / Microbiome · Cognitive Aging · Bone Health · Plant-Based · Muscle Preservation. Sources: Abbott, Morinaga, Danone, Arla, Yakult press releases.</div>
+    <div class="prod-grid" id="a-prod-grid"></div>
+  </div>
+</div><!-- /adultMode -->
+
+</main>
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA — KIDS
+═══════════════════════════════════════════════ */
+const kCos = ["Nestlé","Danone","Arla","FrieslandC.","Yoplait/GM","Morinaga","Yakult","China Majors"];
+const kColors = ["#c8282a","#003d8f","#f7a800","#4a9d6f","#9b479f","#e05a00","#e30022","#c0392b"];
+const kColorsDk = ["#e05555","#5580d4","#e8b630","#5cbf85","#c077cb","#f07a30","#ff4060","#e85050"];
+
+const kDimScores = {
+  "Nestlé":        [4.83,4.50,5.00,4.33,4.00],
+  "Danone":        [4.33,4.67,4.50,3.83,4.83],
+  "Arla":          [3.00,3.33,3.50,3.50,3.67],
+  "FrieslandC.":   [3.33,3.00,3.50,3.67,3.17],
+  "Yoplait/GM":    [3.00,3.00,3.00,2.83,3.00],
+  "Morinaga":      [3.50,3.83,3.33,3.67,3.83],
+  "Yakult":        [2.83,4.17,3.33,3.17,2.83],
+  "China Majors":  [4.17,3.33,3.83,3.50,2.83],
+};
+function kTotal(c){ return (kDimScores[c].reduce((a,b)=>a+b,0)/5).toFixed(2); }
+
+const kScorecard = {
+  "Category & Portfolio":{
+    "Portfolio breadth & coherence":    [5.0,4.0,3.0,3.5,3.0,3.5,2.5,4.5],
+    "Innovation / reformulation speed": [4.5,4.5,3.0,3.0,2.5,3.5,2.5,4.5],
+    "Age-stage coverage (0–15)":        [5.0,4.5,3.0,3.5,3.5,3.5,3.0,3.5],
+  },
+  "Consumer & HCP Trust":{
+    "Parent brand equity":              [5.0,4.5,3.5,3.0,3.5,3.0,4.5,3.5],
+    "Perceived healthiness":            [4.0,4.5,3.5,3.0,3.0,4.0,4.0,3.5],
+    "HCP trust & endorsement":          [4.5,5.0,3.0,3.0,2.5,4.5,4.0,2.5],
+  },
+  "Route-to-Market":{
+    "Retail & e-commerce":              [5.0,4.5,4.5,4.0,4.0,3.5,3.5,5.0],
+    "Professional & institutional":     [5.0,5.0,2.5,3.0,2.0,3.0,3.0,3.0],
+    "Geographic diversification":       [5.0,4.0,3.5,3.5,3.0,3.5,3.5,3.5],
+  },
+  "Economics & Capabilities":{
+    "Operating margin (kids/nutrition)":[4.5,4.0,2.5,3.0,3.0,3.5,3.5,3.5],
+    "R&D & patent depth":               [5.0,4.0,3.0,3.0,2.5,5.0,3.0,3.5],
+    "Supply chain advantage":           [3.5,3.5,5.0,5.0,3.0,3.0,3.0,3.5],
+  },
+  "ESG & License to Operate":{
+    "Nutrition reformulation commits":  [4.0,5.0,3.5,3.0,3.0,4.0,3.0,3.5],
+    "Responsible marketing to kids":    [4.0,5.0,3.0,3.0,3.0,4.0,3.0,2.5],
+    "Sustainability & low-carbon":      [4.0,4.5,4.5,3.5,3.0,3.5,2.5,2.5],
+  }
+};
+
+const kTrends = ["Protein","Fibre / HMO","Clean Label","Low Sugar","Vitamins/Minerals","Gut Health / Probiotic","Low Carbon","AI / Personalisation","UPF Reduction","Permissible Treats","Cognitive / Brain Health","Postbiotic Innovation"];
+const kTrendS = {
+  "Nestlé":       [5.0,3.5,3.5,4.0,5.0,4.0,3.5,4.0,3.5,4.0,3.5,3.0],
+  "Danone":       [4.0,4.0,4.0,5.0,4.5,5.0,4.5,3.5,4.5,4.5,4.0,3.0],
+  "Arla":         [4.5,3.5,5.0,3.5,4.0,4.0,4.5,2.5,4.0,3.0,2.5,2.5],
+  "FrieslandC.":  [4.5,3.0,4.0,3.0,4.0,3.5,3.5,3.0,3.5,3.0,2.5,3.0],
+  "Yoplait/GM":   [3.0,3.5,3.0,4.0,3.5,3.5,2.5,2.5,3.5,4.5,2.0,2.0],
+  "Morinaga":     [4.5,4.5,4.0,4.0,4.5,5.0,3.5,2.5,3.5,3.0,5.0,5.0],
+  "Yakult":       [2.5,3.5,3.5,2.5,3.0,5.0,2.5,2.0,3.0,3.0,3.0,3.5],
+  "China Majors": [4.5,5.0,2.5,3.0,4.5,4.0,2.5,5.0,2.5,3.0,3.5,3.0],
+};
+
+const kGeo = {
+  regions:["Europe","North America","China / APAC","Japan / Korea","LatAm / MEA","SE Asia (EM)"],
+  "Nestlé":       [5,5,5,3,5,4],
+  "Danone":       [5,4,5,2,3,3],
+  "Arla":         [5,2,3,1,2,2],
+  "FrieslandC.":  [4,2,4,1,2,3],
+  "Yoplait/GM":   [4,5,2,1,3,2],
+  "Morinaga":     [2,2,4,5,1,3],
+  "Yakult":       [3,2,3,5,4,4],
+  "China Majors": [1,1,5,2,1,3],
+};
+
+const kStrategy = [
+  {n:"Nestlé",hq:"CH · Public",s:"Science-led 'health for every life stage'; merging Nutrition+NHS",st:"Route-to-Market",g:"Reputation risk; volume decline in ELN",k:"NAN, NIDO 3+, Milo, Compleat",w:"Nutrition+NHS merger; protein science"},
+  {n:"Danone",hq:"FR · Public",s:"'One planet, one health'; responsible nutrition moat; Renew Phase 2",st:"ESG / License to Operate",g:"Lower R&D scale vs Nestlé",k:"Danonino, Petits Filous, Aptamil, Actimel Kids",w:"Renew Phase 2 acquisitions; GLP-1 companion products"},
+  {n:"Arla",hq:"DK · Coop",s:"'Dairy for good'; sustainability-anchored; pivoting to protein ingredients",st:"Clean Label + Supply Chain",g:"No kids hero brand; weak HCP presence",k:"Lurpak, Castello, Cultura (adult gut health), Baby&Me organic",w:"Videbæk plant pivot from ELN to high-protein"},
+  {n:"FrieslandC.",hq:"NL · Coop",s:"Cooperative scale in Specialised Nutrition + Ingredients; Expedition 2030",st:"Supply Chain + Spec. Nutrition",g:"Fragmented kids brand equity; governance",k:"Friso, Chocomel; Spec. Nutrition H1'25 top growth",w:"Whey protein ingredients for sports & kids"},
+  {n:"Yoplait/GM",hq:"US · Public",s:"Brand licensing & permissible treats; yogurt occasions",st:"Permissible Treats",g:"Weakest R&D; HFSS compliance pressure",k:"Petits Filous, Frubes, Yoplait kids",w:"Sugar reformulation vs SDIL extension"},
+  {n:"Morinaga",hq:"JP · TSE 2264",s:"Probiotic science + premium dairy; ≥7% OM target FY2029; intl expansion",st:"Probiotic / Postbiotic Patents",g:"Low brand recognition outside Japan",k:"Chil-kid (APAC), LAC-Shield, M-63, MCC1274 cognitive",w:"MCC1274 cognitive probiotic global launch — world's first"},
+  {n:"Yakult",hq:"JP · TSE 2267",s:"Mono-product focus — L. casei Shirota; direct-sales model; 40+ countries",st:"Consumer Gut Trust",g:"10g sugar/bottle; limited innovation; ESG packaging",k:"Core Yakult, Yakult Light; Shin Chan campaign; Soy Force",w:"Sugar reformulation + HMO/prebiotic kids variant"},
+  {n:"China Majors",hq:"Beijing / HK",s:"Speed + scale in premium formula; HMO & microbiome; AI digital commerce",st:"Digital AI + HMO Scale",g:"Limited intl brand equity; ESG lagging",k:"Feihe Astrobaby; Mengniu HMO kids; Yili QQ Star; Biostime",w:"Birth rate recovery + HMO scale-up + BNC +44%"},
+];
+
+const kFinData = [
+  ["Nestlé","CHF 91.2B (FY24)","16.0%","−2.2%","~15%","CHF 1.7B","Merging Nutrition into NHS"],
+  ["Danone","€27.3B (FY25)","13.4%","+4.5% LFL","~33%","€450M","OM expanding +44bps; M&A signalled"],
+  ["Arla","€13.7B (FY23)","2.8%","+1.2%","~12%","€150M","ELN → protein ingredients pivot"],
+  ["FrieslandC.","€13.1B (H1'25 ann.)","5.5%","+3.0%","~18%","€120M","Spec. Nutrition top growth engine"],
+  ["Yoplait/GM","~$6.8B","~14.0%","−1.5%","~25%","~$80M","HFSS compliance pressure"],
+  ["Morinaga","¥561B / ~€3.6B","5.3%","+2.5%","~30%","€120M","OM target ≥7% FY2029; intl subs"],
+  ["Yakult","~¥500B / ~€3.2B","~6.0%","+3.0%","~80%+","~€60M","Soy Force; sugar reformulation risk"],
+  ["China Majors","Feihe RMB 19.5B; Mengniu RMB 83B+; H&H $2.2B","Feihe ~17%; Mengniu 8.5%","Feihe −8.3%; Mengniu op.+13.4% H1","Feihe ~92% IMF; broad for others","RMB 2B+","Birth rate recovery; HMO scale; BNC +44%"],
+];
+
+const kOppData = [
+  {tag:"high",title:"Fibre + Protein for Kids (2–12)",desc:"86% of UK 4–10 year-olds miss fibre targets; protein the #1 fastest-growing claim. No player owns a 'fibre + protein' kids dairy platform. HMO + GOS prebiotic fibre with whey protein is the science-backed formula.",players:"White space: <span>All 8</span> · Science base: <span>Morinaga (M-63/HMO)</span>, <span>Danone</span>, <span>China Majors</span>"},
+  {tag:"high",title:"Gut-Brain / Cognitive Kids Platform",desc:"Morinaga MCC1274 is first-mover in cognitive probiotic (Vitafoods 2025). Gut-brain axis for kids (memory, focus, emotional balance) is under-developed commercially. Target: school-age children 6–12.",players:"First mover: <span>Morinaga (MCC1274)</span> · Adjacent: <span>Danone</span> · Gap: <span>Yakult, Arla, FrieslandC.</span>"},
+  {tag:"high",title:"AI Nutrition Guidance + Personalisation",desc:"62% of parents open to AI nutritional advice (Mintel 2025). China is 3–5 years ahead. Brands embedding AI in retail apps & D2C subscriptions will build faster loyalty than media campaigns.",players:"Leaders: <span>Nestlé (Baby&Me)</span>, <span>H&H (Xiaohongshu)</span> · Laggards: <span>Yakult, Arla, Morinaga</span>"},
+  {tag:"high",title:"Low-Sugar Permissible Treats (HFSS)",desc:"36% of parents prioritise low sugar; SDIL extension to milk-based drinks proposed April 2027 (UK). Yakult's core product has 10g sugar — major vulnerability. Inulin replacing sugar > sweeteners in parent acceptance.",players:"At risk: <span>Yakult</span>, <span>Yoplait/GM</span> · Opportunity: <span>Danone (Danonino lite)</span>, <span>Arla</span>"},
+  {tag:"medium",title:"Postbiotic Innovation (Immune Kids — APAC)",desc:"Postbiotics (heat-killed bacteria) are easier to regulate than live probiotics. Morinaga's LAC-Shield (MCC1849) is a reference — adopted by 500+ Japanese companies. Global expansion to APAC kids immune formats is a major white space.",players:"First mover: <span>Morinaga (LAC-Shield)</span> · Patent gap: <span>Danone, Nestlé, China Majors</span>"},
+  {tag:"medium",title:"Low-Carbon Verified Kids Dairy",desc:"46% of parents say sustainability concerns influenced kids' animal product intake. Verified carbon footprint labelling + regenerative sourcing targets premium urban Gen Alpha parents.",players:"Strongest base: <span>Danone</span>, <span>Arla</span> · Laggards: <span>China Majors</span>, <span>Yakult (single-use plastic)</span>"},
+  {tag:"medium",title:"China Premium Kids Snacking",desc:"79% of Chinese parents are self-sufficient health managers investing in premium nutrition. Baby cereal growing as IMF contracts. Fortified kids snacks (protein + HMO + vitamins) at premium price are underserved inside China.",players:"Best positioned: <span>Feihe, Mengniu, H&H</span> · Foreign gap: <span>Nestlé, Danone</span> trusted on safety"},
+  {tag:"medium",title:"Yakult+ — Reformulated Kids Variant",desc:"Extending to a kids-specific range with lower sugar, added vitamin D, calcium and prebiotic fibre (GOS) addresses the #1 criticism while leveraging the strongest probiotic brand asset in the set. '40ml for kids' lower-sugar format is the obvious gap.",players:"Unique to: <span>Yakult Honsha</span> · HFSS legislation may force this anyway"},
+];
+
+const kBubbles = [
+  {l:"Fibre + Protein",x:4.8,y:4.5,r:20,c:"rgba(200,40,42,0.7)"},
+  {l:"Gut-Brain / Cognitive",x:4.0,y:5.0,r:17,c:"rgba(224,90,0,0.7)"},
+  {l:"AI / Personalisation",x:3.8,y:4.7,r:16,c:"rgba(1,105,111,0.7)"},
+  {l:"Low-Sugar Treats",x:4.2,y:4.3,r:17,c:"rgba(0,61,143,0.7)"},
+  {l:"Gut Health Kids",x:4.5,y:3.8,r:19,c:"rgba(74,157,111,0.7)"},
+  {l:"Postbiotic APAC",x:3.8,y:4.8,r:15,c:"rgba(227,0,34,0.7)"},
+  {l:"Schools + Quick-Commerce",x:4.0,y:4.0,r:18,c:"rgba(176,80,0,0.7)"},
+  {l:"China Kids Snacking",x:4.2,y:4.2,r:16,c:"rgba(192,57,43,0.7)"},
+];
+
+const kTrendCtx = [
+  {icon:"🥛",title:"Protein",body:"High-protein claims +5% globally (2023–25). GLP-1 trend re-anchoring on fundamentals. China: protein most searched kids nutrition term 2025 (Innova). Japan: Morinaga protein yogurt performing well."},
+  {icon:"🌾",title:"Fibre / HMO",body:"86% of UK 4–10 year-olds miss fibre targets (NDNS 2025). Prebiotic fibres (GOS, inulin, HMOs) the hottest ingredient in infant nutrition. Asian formula makers investing heavily in HMO fortification (Feihe, Mengniu)."},
+  {icon:"🏷️",title:"Clean Label / UPF",body:"67% of UK parents cut ready-made children's food due to UPF concerns (Mintel 2025). 56% say sustainability beats minimal processing. Japan: Morinaga leads 'natural' positioning; China: fortification prized over clean-label."},
+  {icon:"🦠",title:"Gut Health",body:"Digestive health #1 fastest-growing claim globally (+16% 2023–25, Euromonitor). Yakult: L. casei Shirota in 100+ countries. Morinaga: MCC1849 LAC-Shield (immune), M-63 (gut microbiome), MCC1274 (cognitive — 2025 award winner)."},
+  {icon:"🌱",title:"Low Carbon / ESG",body:"46% of parents say sustainability prompted fewer animal products for kids. Yakult: small plastic bottles carbon-intensive. China majors lag on carbon vs EU peers. Arla & Danone strongest carbon programmes globally."},
+  {icon:"🤖",title:"AI / Personalisation",body:"62% of parents open to AI nutritional advice for kids (Mintel 2025). China: AI recommendation already table stakes on Xiaohongshu / Tmall — China Majors & H&H are 3–5 years ahead of Western players."},
+];
+
+/* ═══════════════════════════════════════════════
+   DATA — ADULT
+═══════════════════════════════════════════════ */
+const aCos = ["Abbott","Nestlé NHS","Danone SN","Fresenius Kabi","FrieslandC. Ingr.","Yakult","Morinaga","Amway/Herbalife"];
+const aColors = ["#1a4fa0","#01696f","#9b479f","#c8282a","#e05a00","#e30022","#f7a800","#2c7bb6"];
+const aColorsDk = ["#4e7fd4","#4fa0a8","#c077cb","#e05555","#f07a30","#ff4060","#e8b630","#5597d4"];
+
+const aDimScores = {
+  "Abbott":          [4.50,5.00,4.67,4.83,4.67],
+  "Nestlé NHS":      [4.33,4.33,5.00,4.50,4.00],
+  "Danone SN":       [4.00,4.17,3.83,3.83,4.83],
+  "Fresenius Kabi":  [3.67,3.50,3.83,4.17,3.33],
+  "FrieslandC. Ingr.":[3.17,2.83,3.00,3.83,3.67],
+  "Yakult":          [2.83,4.33,2.67,3.17,2.83],
+  "Morinaga":        [3.17,3.67,2.83,3.33,3.67],
+  "Amway/Herbalife": [3.17,3.00,3.67,2.50,2.33],
+};
+function aTotal(c){ return (aDimScores[c].reduce((a,b)=>a+b,0)/5).toFixed(2); }
+
+const aScorecard = {
+  "Product Portfolio":{
+    "Breadth of adult life-stage coverage": [4.5,4.0,4.0,3.5,3.0,3.0,3.5,3.5],
+    "Disease-specific & specialised formulas":[5.0,4.5,4.5,5.0,3.0,2.5,3.0,2.5],
+    "Innovation / reformulation velocity":  [4.0,4.5,3.5,3.0,3.5,3.0,3.0,3.5],
+  },
+  "HCP & Patient Trust":{
+    "HCP / hospital endorsement":           [5.0,4.5,4.5,5.0,3.0,3.5,4.0,2.5],
+    "Consumer brand awareness (adult)":     [5.0,4.0,4.0,3.5,2.5,5.0,3.5,4.5],
+    "Clinical evidence / trial depth":      [5.0,4.5,4.0,5.0,3.0,4.5,4.0,2.5],
+  },
+  "Distribution & Access":{
+    "Hospital, clinic & pharmacy channel":  [5.0,5.0,4.5,5.0,3.0,3.5,3.0,3.5],
+    "Retail, e-commerce & DTC":             [4.5,4.5,3.5,3.0,3.5,3.5,3.0,4.5],
+    "Geographic reach (adult segments)":    [4.5,5.0,3.5,3.5,2.5,3.5,3.0,4.0],
+  },
+  "Economics & Capabilities":{
+    "Operating margin (nutrition segment)": [5.0,4.5,4.0,4.5,4.0,3.5,3.5,3.0],
+    "R&D investment & patent depth":        [5.0,5.0,4.0,4.0,3.5,3.5,4.5,2.5],
+    "Manufacturing scale & supply":         [4.5,4.0,3.5,4.0,4.0,3.0,3.0,2.0],
+  },
+  "ESG & Commercial Responsibility":{
+    "Responsible marketing (adult)":        [4.5,4.0,5.0,4.0,3.5,3.0,4.0,2.0],
+    "Sustainability / low-carbon targets":  [4.5,4.5,5.0,3.5,4.0,2.5,3.5,2.5],
+    "Affordability & access programs":      [4.5,4.0,4.5,3.0,3.5,3.0,3.5,2.5],
+  }
+};
+
+const aTrends = ["Healthy Aging / Muscle Preserve","GLP-1 Protein + Fibre Companion","Gut Health + Microbiome","Cognitive / Brain Health","Low Sugar / Glycaemic Control","Plant-Based Protein","Clean Label","Personalised / AI Nutrition","Cancer Care / Oncology","Mental Health / Mood","Low Carbon / Sustainability","Postbiotic / Functional Dairy"];
+const aTrendS = {
+  "Abbott":          [5.0,5.0,3.5,4.0,5.0,3.5,3.5,4.5,5.0,3.0,3.5,3.0],
+  "Nestlé NHS":      [5.0,4.5,4.0,4.5,4.5,4.0,3.5,4.5,4.0,3.5,4.0,3.5],
+  "Danone SN":       [4.5,4.5,5.0,4.0,4.5,4.0,4.5,4.0,4.0,4.0,5.0,3.5],
+  "Fresenius Kabi":  [4.0,3.5,3.0,3.5,4.5,3.0,3.5,3.0,5.0,2.5,3.5,3.0],
+  "FrieslandC. Ingr.":[4.5,4.5,4.5,3.5,3.5,4.0,4.0,3.5,2.5,3.0,4.0,4.0],
+  "Yakult":          [3.5,3.0,5.0,3.5,3.0,3.0,3.5,2.5,2.5,3.5,2.5,4.0],
+  "Morinaga":        [3.5,3.5,4.5,5.0,3.5,3.0,4.0,3.0,3.0,3.5,3.5,5.0],
+  "Amway/Herbalife": [4.0,3.5,3.5,3.5,3.5,3.5,3.0,3.5,2.0,3.5,2.5,2.5],
+};
+
+const aGeo = {
+  regions:["North America","Europe","China / APAC","Japan / Korea","LatAm / MEA","Emerging Markets"],
+  "Abbott":          [5,4,4,3,5,4],
+  "Nestlé NHS":      [4,5,5,3,4,4],
+  "Danone SN":       [3,5,4,2,3,3],
+  "Fresenius Kabi":  [3,5,3,2,3,2],
+  "FrieslandC. Ingr.":[2,5,4,2,3,3],
+  "Yakult":          [2,3,3,5,3,3],
+  "Morinaga":        [2,2,3,5,1,2],
+  "Amway/Herbalife": [4,3,3,2,4,3],
+};
+
+const aStrategy = [
+  {n:"Abbott",hq:"US · NYSE ABT",s:"Clinical nutrition dominance via Ensure + Glucerna; 9% organic growth YoY; Ensure >$3B 2024",st:"HCP Trust + Clinical Evidence",g:"Higher price point limits mass market; minimal probiotic science",k:"Ensure, Glucerna, Nepro, Pedialyte, Vital, Juven",w:"GLP-1 companion protein supplements; aging population CAGR 9%"},
+  {n:"Nestlé NHS",hq:"CH · Public",s:"Science-based healthy aging & disease management; merging with ELN for cross-life-stage platform",st:"Geographic Reach + R&D",g:"Brand confusion post-merger; clinical vs consumer positioning",k:"Resource, Peptamen, Isosource, Nutren, Boost (licensed)",w:"NHS + Nutrition merger creating global #1 life-stage platform"},
+  {n:"Danone SN",hq:"FR · Public",s:"'Alimentation = health'; Specialized Nutrition (advanced medical + healthy aging); ESG-led differentiation",st:"ESG + Gut Health Science",g:"Smaller scale than Abbott & Nestlé in clinical channels",k:"Nutricia, Fortimel, Fortisip, Nutrini, Infatrini, Nutrison",w:"GLP-1 gut health adult platform; nutricia healthy aging expansion"},
+  {n:"Fresenius Kabi",hq:"DE · FSE",s:"Pure-play clinical nutrition (enteral + parenteral); hospital-first; pharma-grade supply chain",st:"Clinical Channel + Enteral PN",g:"Limited consumer brand; no gut health / probiotic position",k:"Fresubin, Structokabiven, Smoflipid, Reconvan",w:"€22.6B group revenue FY25; Kabi nutrition margin recovery"},
+  {n:"FrieslandC. Ingr.",hq:"NL · Coop",s:"B2B ingredients platform for adult protein, HMO, gut health — not a direct consumer brand",st:"Supply Chain + Ingredient Science",g:"No consumer brand equity in adult nutrition",k:"Ingredients for Ensure-type products; whey protein, lactoferrin, casein",w:"Gut health ingredients, HMO for aging, A2 protein growing demand"},
+  {n:"Yakult",hq:"JP · TSE 2267",s:"Consumer gut health trust globally; pivoting to adult healthy aging + probiotic science credentials",st:"Consumer Probiotic Trust",g:"Mono-product risk; sugar content; limited portfolio depth",k:"Yakult / Yakult 1000; Soy Force; Joie de Vivre (beauty inside)",w:"Yakult 1000 premium adult gut health driving Japan growth; global rollout"},
+  {n:"Morinaga",hq:"JP · TSE 2264",s:"Proprietary probiotic/postbiotic science for healthy aging + cognitive health; international scale-up",st:"Cognitive / Postbiotic Patents",g:"Low brand awareness outside Japan; limited clinical channel presence",k:"LAC-Shield functional foods, MCC1274 cognitive line, Morinaga milk healthcare range",w:"MCC1274 cognitive health aging — world's first single strain; major aging play"},
+  {n:"Amway/Herbalife",hq:"US · Private/NYSE HLF",s:"MLM-driven supplement distribution; broad wellness reach; macro/protein positioning",st:"Direct Sales Network Reach",g:"Regulatory pressure on claims; declining trust with healthcare system",k:"Nutrilite, Protein Drink Mix (Amway); Formula 1, Herbalife Protein Bar",w:"GLP-1 meal-replacement adjacent products; MLM models under regulatory review"},
+];
+
+const aFinData = [
+  ["Abbott","$4.4B Adult Nutrition ($42B total FY24)","~23% (nutrition segment)","9% organic 2024","~10% of total","$2.3B group R&D","Ensure >$3B; 9% CAGR 5yr; Glucerna diabetes nutrition growing"],
+  ["Nestlé NHS","CHF ~8B (NHS alone FY24)","~17%","+4.5% organic","~9% of group","CHF 1.7B group","Merging with Nutrition; combined = global #1 life-stage platform"],
+  ["Danone SN","€5.4B (Specialized Nutrition FY25)","~18.5%","+5.1% LFL","~20% of group","€450M est.","Healthy aging segment fastest growing within SN; ESG moat"],
+  ["Fresenius Kabi","€7.5B (Kabi segment FY25)","~15%","+6.0%","~35% of Kabi","€600M est.","Clinical nutrition + biopharma; APAC fastest growing channel"],
+  ["FrieslandC. Ingr.","€2.1B (Ingredients FY24 est.)","~8%","+4.0%","~100% ingredients","€120M","Gut health ingredients growing; A2 protein, HMO expanding APAC"],
+  ["Yakult","~¥500B / ~€3.2B","~6%","+3.0%","~80%+ core probiotic","~€60M","Yakult 1000 premium adult range driving Japan; global rollout planned"],
+  ["Morinaga","¥561B / ~€3.6B","5.3%","+2.5%","~35% healthcare","€120M","MCC1274 cognitive aging range; ≥7% OM target FY2029"],
+  ["Amway/Herbalife","Amway ~$7B; Herbalife ~$4.5B","~9–12%","−2% to +1%","~60–70% (supplements)","~$200M","MLM regulatory pressure; protein pivot to GLP-1 meal-replacement"],
+];
+
+const aOppData = [
+  {tag:"high",title:"GLP-1 Companion Nutrition (Protein + Fibre + Muscle Preserve)",desc:"Semaglutide users lose significant muscle mass — protein, leucine, and creatine supplementation are essential. No major player has launched a GLP-1-certified companion nutrition stack. Market size: 70M+ GLP-1 prescriptions globally by 2030.",players:"Best positioned: <span>Abbott (Ensure protein)</span>, <span>Nestlé NHS (Boost protein)</span> · Gap: <span>Danone SN, Yakult, FrieslandC.</span>"},
+  {tag:"high",title:"Healthy Aging — Muscle Preservation (50+)",desc:"Sarcopenia affects 10–20% of adults over 60. Senior nutrition market $21B (2024) → $30B (2030). Leucine-enriched protein + vitamin D + HMB combinations are clinically validated. Key formats: RTD, powder, fortified yogurt.",players:"Leaders: <span>Abbott (Ensure Gold)</span>, <span>Nestlé NHS</span> · Scientific edge: <span>Morinaga (MCC1274)</span> · Gap: <span>FrieslandC., Amway</span>"},
+  {tag:"high",title:"Cognitive Health Nutrition (50+)",desc:"Brain health & memory claims grew +10% globally (2023–25, Euromonitor). Morinaga MCC1274 is first commercial probiotic with clinical evidence for cognitive function. Opportunity: probiotic + omega-3 + choline 'brain nutrition' platform for 50+ adults.",players:"First mover: <span>Morinaga (MCC1274)</span> · Adjacent: <span>Nestlé NHS</span> · Gap: <span>Abbott, Danone, Yakult</span>"},
+  {tag:"high",title:"Gut Health + Microbiome (Healthy Aging Adults)",desc:"Digestive health #1 growing functional claim globally (+16% 2023–25). Adult gut health needs evolve with age — different strains, different outcomes. Yakult has consumer trust but limited innovation. Synbiotic (pre + pro + postbiotic) adult daily platforms are the white space.",players:"Trust base: <span>Yakult (L. casei Shirota)</span>, <span>Danone SN</span> · Science edge: <span>Morinaga (postbiotic)</span> · Gap: <span>Abbott, Fresenius</span>"},
+  {tag:"medium",title:"Oncology Nutrition — Immunonutrition",desc:"Cancer care is the fastest-growing segment in clinical nutrition. Immunonutrition (arginine, omega-3, glutamine) reduces post-surgical complications by 30–50%. Fresenius Kabi and Abbott dominate today; white space for science-differentiated oral supplement range.",players:"Dominant: <span>Fresenius Kabi, Abbott</span> · Emerging: <span>Nestlé NHS (Peptamen)</span> · Gap: <span>Danone SN, Yakult</span>"},
+  {tag:"medium",title:"Diabetes & Metabolic Nutrition (Glycaemic Control)",desc:"655M adults with diabetes globally; Glucerna (Abbott) is category leader. Low glycaemic, high-fibre, high-protein formulas are fastest growing in clinical channel. AI-driven dosing and CGM-integrated nutrition guidance is the next frontier.",players:"Leader: <span>Abbott (Glucerna)</span> · Challenger: <span>Nestlé NHS, Danone SN (Fortimel Compact)</span> · Opportunity: <span>AI dosing integration</span>"},
+  {tag:"medium",title:"Plant-Based Clinical & Senior Nutrition",desc:"40% CAGR in plant-based nutritional supplements market (2024–30). Senior adults seeking reduced animal-derived protein have few clinical-grade plant options. Pea + rice protein + B12 + iron fortified RTDs targeting 60+ market are under-served.",players:"Best positioned: <span>Danone SN (plant-based Fortimel)</span>, <span>FrieslandC. (pea protein ingredients)</span> · Gap: <span>Abbott, Fresenius</span>"},
+  {tag:"medium",title:"AI-Personalised Nutrition for Chronic Disease Management",desc:"60% of consumers want AI-led personalised dietary guidance (Innova 2025). Abbott Lingo (CGM + nutrition AI) is a reference product. Pharma-nutrition hybrids — combining prescription metabolomics with nutrition protocols — will be the next clinical frontier.",players:"Pioneer: <span>Abbott (Lingo / CGM integration)</span> · Challenger: <span>Nestlé NHS</span> · Gap: <span>Danone SN, Fresenius, Yakult</span>"},
+];
+
+const aBubbles = [
+  {l:"GLP-1 Companion Nutrition",x:5.0,y:5.0,r:22,c:"rgba(26,79,160,0.7)"},
+  {l:"Healthy Aging / Sarcopenia",x:4.8,y:4.0,r:20,c:"rgba(1,105,111,0.7)"},
+  {l:"Cognitive Health 50+",x:4.2,y:5.0,r:18,c:"rgba(247,168,0,0.8)"},
+  {l:"Gut Health Aging",x:4.5,y:3.8,r:18,c:"rgba(227,0,34,0.7)"},
+  {l:"Oncology Nutrition",x:3.8,y:4.0,r:15,c:"rgba(200,40,42,0.7)"},
+  {l:"Diabetes / Glycaemic",x:4.0,y:3.5,r:17,c:"rgba(74,157,111,0.7)"},
+  {l:"Plant-Based Senior",x:3.5,y:4.5,r:15,c:"rgba(44,123,182,0.7)"},
+  {l:"AI Personalised Nutrition",x:4.0,y:4.8,r:16,c:"rgba(155,71,159,0.7)"},
+];
+
+const aTrendCtx = [
+  {icon:"💪",title:"Healthy Aging / Muscle Preservation",body:"Sarcopenia affects 10–20% of adults 60+. Protein + leucine + vitamin D + HMB are clinically validated. Senior adult nutrition market: $21B (2024) → $30B by 2030, CAGR 5.8% (Arizton). Ensure Gold (Abbott) and Boost (Nestlé NHS) dominate."},
+  {icon:"💊",title:"GLP-1 Companion Nutrition",body:"Semaglutide users lose muscle mass — protein, leucine, creatine supplementation become essential. Abbott explicitly targeting GLP-1 users with Ensure protein range. 70M+ GLP-1 prescriptions globally by 2030 (Goldman Sachs est.)."},
+  {icon:"🧠",title:"Cognitive / Brain Health",body:"Brain health & memory claims +10% globally (2023–25, Euromonitor). Morinaga MCC1274 first probiotic with clinical cognitive evidence. Omega-3 + choline + probiotic brain nutrition platforms for 50+ are under-commercialised outside Japan."},
+  {icon:"🦠",title:"Gut Health (Adult Aging)",body:"Digestive health #1 growing functional claim (+16% 2023–25). Adult microbiome shifts with age (reduced bifidobacteria). Synbiotics (pre + pro + postbiotic) adults daily platforms gaining traction. Yakult 1000 (Japan) growing premium segment fast."},
+  {icon:"🍃",title:"Plant-Based Protein + Sustainability",body:"40% CAGR plant-based nutritional supplements (2024–30). Plant protein + B12 + iron + vitamin D for 60+ segment is under-served clinically. Danone SN plant-based Fortimel is a reference; FrieslandC. Ingredients provides pea/rice protein B2B."},
+  {icon:"🤖",title:"AI + Personalised Nutrition",body:"Abbott Lingo integrates CGM data with personalised nutrition AI — most advanced in competitive set. 60% of consumers want AI dietary guidance (Innova 2025). Pharma-nutrition hybrids (prescription metabolomics + nutrition protocols) are 5-year frontier."},
+];
+
+/* ═══════════════════════════════════════════════
+   CHART HELPERS
+═══════════════════════════════════════════════ */
+Chart.defaults.font.family="'DM Sans','Helvetica Neue',sans-serif";
+Chart.defaults.plugins.legend.display=false;
+function getMC(){ return getComputedStyle(document.documentElement).getPropertyValue('--text-m').trim()||'#6e6b63'; }
+function getDC(){ return getComputedStyle(document.documentElement).getPropertyValue('--divider').trim()||'#dbd8d0'; }
+function getTC(){ return getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#1e1c17'; }
+
+function radarOpts(){
+  return{responsive:true,maintainAspectRatio:false,
+    scales:{r:{min:0,max:5,ticks:{stepSize:1,backdropColor:'transparent',color:getMC(),font:{size:9}},grid:{color:getDC()},pointLabels:{color:getTC(),font:{size:10,weight:'500'}},angleLines:{color:getDC()}}},
+    plugins:{tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw.toFixed(1)}`}},legend:{display:false}}};
+}
+
+function mkScoreCell(v){
+  const p=(v/5)*100,c=v>=4.5?'s5':v>=3.5?'s4':v>=2.5?'s3':v>=1.5?'s2':'s1';
+  return `<div class="sc-cell"><span class="sc-val">${v.toFixed(1)}</span><div class="sc-bg"><div class="sc-bar ${c}" style="width:${p}%"></div></div></div>`;
+}
+function hc(v){ return v>=4.5?'rgba(1,105,111,.28)':v>=3.5?'rgba(58,125,30,.25)':v>=2.5?'rgba(176,80,0,.22)':'rgba(160,32,96,.22)'; }
+
+function mkKpiCards(cos, scores, colors, containerId, allCos){
+  const el=document.getElementById(containerId); if(!el) return;
+  el.innerHTML = cos.map(c=>{
+    const idx=allCos.indexOf(c);
+    const tot=typeof scores[c]==='object'?(scores[c].reduce((a,b)=>a+b,0)/scores[c].length).toFixed(2):scores[c];
+    const pct=parseFloat(tot)/5*100;
+    return `<div class="kpi-card"><div class="kpi-co"><div class="kpi-dot" style="background:${colors[idx]}"></div><div class="kpi-name">${c}</div></div><div class="kpi-score">${tot}</div><div class="kpi-sub">Overall / 5.0</div><div class="kpi-bar-bg"><div class="kpi-bar" style="width:${pct}%;background:${colors[idx]}"></div></div></div>`;
+  }).join('');
+}
+
+function mkLegend(elId, cos, colors){
+  const el=document.getElementById(elId); if(!el) return;
+  el.innerHTML = cos.map((c,i)=>`<div class="leg-i"><div class="leg-d" style="background:${colors[i]}"></div>${c}</div>`).join('');
+}
+
+function mkStratBody(elId, strat, colors, allCos){
+  const el=document.getElementById(elId); if(!el) return;
+  el.innerHTML='';
+  strat.forEach(s=>{
+    const i=allCos.indexOf(s.n);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:700;color:${colors[i]};white-space:nowrap">${s.n}</td><td style="font-size:var(--xs);color:var(--text-m)">${s.hq}</td><td style="font-size:var(--xs)">${s.s}</td><td><span class="tag">${s.st}</span></td><td style="font-size:var(--xs);color:var(--text-m)">${s.g}</td><td style="font-size:var(--xs)">${s.k}</td><td style="font-size:var(--xs);color:var(--text-m)">${s.w}</td>`;
+    el.appendChild(tr);
+  });
+}
+
+function mkScorecard(tbodyId, sc, cosArr){
+  const el=document.getElementById(tbodyId); if(!el) return; el.innerHTML='';
+  Object.entries(sc).forEach(([dim,metrics])=>{
+    const hr=document.createElement('tr'); hr.className='gr-row';
+    hr.innerHTML=`<td colspan="${cosArr.length+1}">${dim}</td>`; el.appendChild(hr);
+    Object.entries(metrics).forEach(([metric,scores])=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td style="padding-left:var(--sp6);color:var(--text-m)">${metric}</td>`+scores.map(s=>`<td>${mkScoreCell(s)}</td>`).join('');
+      el.appendChild(tr);
+    });
+    const avgs=cosArr.map((_,i)=>{const v=Object.values(metrics).map(v=>v[i]);return(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2);});
+    const ar=document.createElement('tr'); ar.style.background='var(--surface)';
+    ar.innerHTML=`<td style="padding-left:var(--sp6);font-weight:700;font-size:var(--xs);color:var(--text-m);text-transform:uppercase;letter-spacing:.04em">Dim. avg</td>`+avgs.map(s=>`<td>${mkScoreCell(parseFloat(s))}</td>`).join('');
+    el.appendChild(ar);
+  });
+}
+
+function mkTrendTable(tbodyId, trends, trendS, cos){
+  const el=document.getElementById(tbodyId); if(!el) return; el.innerHTML='';
+  trends.forEach((t,ti)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:600">${t}</td>`+cos.map(c=>{const s=trendS[c][ti];return`<td><div style="background:${hc(s)};padding:2px 5px;border-radius:4px;text-align:center;font-weight:600">${s.toFixed(1)}</div></td>`;}).join('');
+    el.appendChild(tr);
+  });
+}
+
+function mkGeoTable(tbodyId, geo, cos){
+  const el=document.getElementById(tbodyId); if(!el) return; el.innerHTML='';
+  const lbls={5:'Dominant',4:'Strong',3:'Moderate',2:'Present',1:'Limited'};
+  geo.regions.forEach((r,ri)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:600">${r}</td>`+cos.map(c=>{const s=geo[c][ri];return`<td><div style="background:${hc(s)};padding:2px 5px;border-radius:4px;display:flex;justify-content:space-between;gap:8px"><span style="font-weight:600">${s}</span><span style="font-size:var(--xs);color:var(--text-m)">${lbls[s]||''}</span></div></td>`;}).join('');
+    el.appendChild(tr);
+  });
+}
+
+function mkFinTable(tbodyId, finData, colors, cos){
+  const el=document.getElementById(tbodyId); if(!el) return; el.innerHTML='';
+  finData.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    const growthOk=r[3].startsWith('+');
+    tr.innerHTML=`<td style="font-weight:700;color:${colors[i]}">${r[0]}</td>`+r.slice(1).map((v,ci)=>{
+      if(ci===2) return`<td style="color:${growthOk?'var(--color-success,#3a7d1e)':'var(--color-error,#a02060)'};font-weight:600">${v}</td>`;
+      return`<td style="font-size:var(--sm)">${v}</td>`;
+    }).join('');
+    el.appendChild(tr);
+  });
+}
+
+function mkOppGrid(elId, data){
+  const el=document.getElementById(elId); if(!el) return;
+  el.innerHTML=data.map(d=>`<div class="opp-tile"><div class="badge ${d.tag==='high'?'opp-hi':'opp-md'}" style="margin-bottom:var(--sp3)">${d.tag==='high'?'High Priority':'Medium Priority'}</div><div class="opp-title">${d.title}</div><div class="opp-desc">${d.desc}</div><div class="opp-players">${d.players}</div></div>`).join('');
+}
+
+function mkTrendCtx(elId, data){
+  const el=document.getElementById(elId); if(!el) return;
+  el.innerHTML=data.map(d=>`<div style="padding:var(--sp4);background:var(--surface-off);border-radius:var(--r-md)"><div style="font-weight:700;margin-bottom:var(--sp2);font-size:var(--sm)">${d.icon} ${d.title}</div><div style="font-size:var(--xs);color:var(--text-m);line-height:1.7">${d.body}</div></div>`).join('');
+}
+
+/* ─ BUILD KIDS ─ */
+mkKpiCards(["Nestlé","Danone","Arla","FrieslandC.","Yoplait/GM"],kDimScores,kColors,'k-kpi-west',kCos);
+mkKpiCards(["Morinaga","Yakult","China Majors"],kDimScores,kColors,'k-kpi-asian',kCos);
+mkLegend('k-legend-ov',kCos,kColors); mkLegend('k-geo-leg',kCos,kColors);
+mkStratBody('k-strat-body',kStrategy,kColors,kCos);
+mkScorecard('k-sc-body',kScorecard,kCos);
+mkTrendTable('k-trend-body',kTrends,kTrendS,kCos);
+mkGeoTable('k-geo-body',kGeo,kCos);
+mkFinTable('k-fin-body',kFinData,kColors,kCos);
+mkOppGrid('k-opp-grid',kOppData);
+mkTrendCtx('k-trend-context',kTrendCtx);
+
+/* ─ BUILD ADULT ─ */
+mkKpiCards(["Abbott","Nestlé NHS","Danone SN","Fresenius Kabi"],aDimScores,aColors,'a-kpi-top',aCos);
+mkKpiCards(["FrieslandC. Ingr.","Yakult","Morinaga","Amway/Herbalife"],aDimScores,aColors,'a-kpi-bot',aCos);
+mkLegend('a-legend-ov',aCos,aColors); mkLegend('a-geo-leg',aCos,aColors);
+mkStratBody('a-strat-body',aStrategy,aColors,aCos);
+mkScorecard('a-sc-body',aScorecard,aCos);
+mkTrendTable('a-trend-body',aTrends,aTrendS,aCos);
+mkGeoTable('a-geo-body',aGeo,aCos);
+mkFinTable('a-fin-body',aFinData,aColors,aCos);
+mkOppGrid('a-opp-grid',aOppData);
+mkTrendCtx('a-trend-ctx',aTrendCtx);
+
+/* ─ CHARTS: KIDS ─ */
+const dimLabels = ['Category &\nPortfolio','Consumer &\nHCP Trust','Route-to-Market','Economics &\nCapabilities','ESG & License'];
+
+function makeRadar(id, cos, colors, dimSc){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'radar',
+    data:{labels:dimLabels,datasets:cos.map((c,i)=>({label:c,data:dimSc[c],borderColor:colors[i],backgroundColor:colors[i]+'18',borderWidth:1.8,pointRadius:3}))},
+    options:radarOpts()
+  });
+}
+function makeGroupBar(id, cos, colors, dimSc, horiz=false){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'bar',
+    data:{labels:dimLabels,datasets:cos.map((c,i)=>({label:c,data:dimSc[c],backgroundColor:colors[i]+'bb',borderColor:colors[i],borderWidth:1.5,borderRadius:3}))},
+    options:{indexAxis:horiz?'y':'x',responsive:true,maintainAspectRatio:false,
+      scales:{x:{grid:{display:horiz},ticks:{color:getMC(),font:{size:9}}},y:{min:0,max:5,grid:{color:getDC()},ticks:{color:getMC(),stepSize:1}}},
+      plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:8,font:{size:9},color:getTC()}}}}
+  });
+}
+function makeTrendRadar(id, cos, colors, trendSc, trendLbls){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'radar',
+    data:{labels:trendLbls,datasets:cos.map((c,i)=>({label:c,data:trendSc[c],borderColor:colors[i],backgroundColor:colors[i]+'15',borderWidth:1.8,pointRadius:2}))},
+    options:{...radarOpts(),plugins:{...radarOpts().plugins,legend:{display:true,position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:8,font:{size:9},color:getTC()}}}}
+  });
+}
+function makeFinBar(id, cos, colors, margins){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'bar',
+    data:{labels:cos,datasets:[{label:'Op. Margin (%)',data:margins,backgroundColor:colors.map(c=>c+'bb'),borderColor:colors,borderWidth:1.5,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{color:getMC(),font:{size:10}}},y:{grid:{color:getDC()},ticks:{color:getMC(),callback:v=>v+'%'}}},plugins:{legend:{display:false}}}
+  });
+}
+function makeRDChart(id, cos, colors, rd, pat){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'bar',
+    data:{labels:cos,datasets:[
+      {label:'R&D (est. €B)',data:rd,backgroundColor:colors.map(c=>c+'bb'),borderColor:colors,borderWidth:1.5,borderRadius:4,yAxisID:'yR'},
+      {label:'Patent depth',data:pat.map(v=>v/pat[0]),type:'line',borderColor:'#888',backgroundColor:'#88888822',fill:false,tension:.4,pointRadius:4,yAxisID:'yP',borderWidth:2},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{color:getMC(),font:{size:10}}},yR:{position:'left',grid:{color:getDC()},ticks:{color:getMC(),callback:v=>'€'+v+'B'}},yP:{position:'right',grid:{display:false},ticks:{color:getMC()}}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,padding:8,font:{size:9},color:getTC()}}}}
+  });
+}
+function makeGeoRadar(id, cos, colors, geo){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'radar',
+    data:{labels:geo.regions,datasets:cos.map((c,i)=>({label:c,data:geo[c],borderColor:colors[i],backgroundColor:colors[i]+'18',borderWidth:1.8,pointRadius:3}))},
+    options:{...radarOpts(),plugins:{...radarOpts().plugins,legend:{display:true,position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:8,font:{size:9},color:getTC()}}}}
+  });
+}
+function makeBubble(id, bubbles){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'bubble',
+    data:{datasets:bubbles.map(b=>({label:b.l,data:[{x:b.x,y:b.y,r:b.r}],backgroundColor:b.c}))},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{x:{min:3,max:5.5,grid:{color:getDC()},ticks:{color:getMC()},title:{display:true,text:'Consumer Trend Strength',color:getMC(),font:{size:10}}},y:{min:3,max:5.5,grid:{color:getDC()},ticks:{color:getMC()},title:{display:true,text:'Competitive White Space',color:getMC(),font:{size:10}}}},
+      plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,padding:8,font:{size:9},color:getTC()}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: pull=${ctx.raw.x} gap=${ctx.raw.y}`}}}}
+  });
+}
+
+// Kids charts
+makeRadar('k-radar',kCos,kColors,kDimScores);
+makeGroupBar('k-bar',kCos,kColors,kDimScores);
+makeGroupBar('k-dim-bar',kCos,kColors,kDimScores,true);
+makeTrendRadar('k-trend-radar',kCos,kColors,kTrendS,kTrends);
+makeFinBar('k-fin',kCos,kColors,[16,13.4,2.8,5.5,14,5.3,6,8.5]);
+makeRDChart('k-rd',kCos,kColors,[1.7,0.45,0.15,0.12,0.08,0.12,0.06,0.35],[270,80,40,35,20,120,30,80]);
+makeGeoRadar('k-geo-radar',kCos,kColors,kGeo);
+makeBubble('k-bubble',kBubbles);
+
+// Adult charts
+makeRadar('a-radar',aCos,aColors,aDimScores);
+makeGroupBar('a-bar',aCos,aColors,aDimScores);
+makeGroupBar('a-dim-bar',aCos,aColors,aDimScores,true);
+makeTrendRadar('a-trend-radar',aCos,aColors,aTrendS,aTrends);
+makeFinBar('a-fin',aCos,aColors,[23,17,18.5,15,8,6,5.3,10]);
+makeRDChart('a-rd',aCos,aColors,[2.3,1.7,0.45,0.6,0.12,0.06,0.12,0.2],[270,240,90,80,40,30,120,40]);
+makeGeoRadar('a-geo-radar',aCos,aColors,aGeo);
+makeBubble('a-bubble',aBubbles);
+
+/* ─ TABS ─ */
+function setupTabs(navId){
+  document.getElementById(navId).querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      btn.closest('.tab-nav').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const prefix=navId==='kidsTabNav'?'k-':'a-';
+      document.querySelectorAll('#'+(navId==='kidsTabNav'?'kidsMode':'adultMode')+' .tab-panel').forEach(p=>p.classList.remove('active'));
+      const t=document.getElementById(btn.dataset.tab);
+      if(t) t.classList.add('active');
+    });
+  });
+}
+setupTabs('kidsTabNav'); setupTabs('adultTabNav');
+
+/* ─ MODE SLIDER ─ */
+let mode='kids';
+function setMode(m){
+  mode=m;
+  const thumb=document.getElementById('sliderThumb');
+  const desc=document.getElementById('modeDesc');
+  const kl=document.getElementById('kidsLabel');
+  const al=document.getElementById('adultLabel');
+  const slider=document.getElementById('modeSlider');
+  const kPanel=document.getElementById('kidsMode');
+  const aPanel=document.getElementById('adultMode');
+  if(m==='adult'){
+    thumb.className='slider-thumb adult'; thumb.textContent='Adult';
+    slider.setAttribute('aria-checked','true');
+    kl.className='mode-label kids inactive-label'; al.className='mode-label adult active-label';
+    desc.innerHTML='Viewing: <strong>Adult nutrition</strong> — clinical nutrition, healthy aging, GLP-1 companion products &amp; gut health for adults 18+.';
+    kPanel.classList.remove('active'); aPanel.classList.add('active');
+  } else {
+    thumb.className='slider-thumb kids'; thumb.textContent='Kids';
+    slider.setAttribute('aria-checked','false');
+    kl.className='mode-label kids active-label'; al.className='mode-label adult inactive-label';
+    desc.innerHTML='Viewing: <strong>Kids nutrition</strong> — scored on children\'s portfolio, probiotic/HMO science &amp; family trust for ages 0–15.';
+    aPanel.classList.remove('active'); kPanel.classList.add('active');
+  }
+}
+document.getElementById('modeSlider').addEventListener('click',()=>setMode(mode==='kids'?'adult':'kids'));
+document.getElementById('modeSlider').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setMode(mode==='kids'?'adult':'kids');}});
+setMode('kids');
+
+/* ─ PRODUCT DATA ─ */
+const kProducts = [
+  {brand:"Nestlé / NAN",name:"NAN Supreme Pro (Sinergity)",tagline:"6 HMOs + probiotic blend — structurally identical to breast milk HMOs. Supports infant gut microbiome & immune development. One of Nestlé's 6 key 2025 innovations. Launched Hong Kong, LatAm, ME, Europe.",tags:["fibre","gut","immune"],color:"#c8282a",icon:"🍼",year:"2024–25",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/0dd3bc57552708b4d43fbe38ee8ebbf089212717.jpg"},
+  {brand:"Nestlé / Gerber",name:"Gerber PRO HMO Infant Cereal",tagline:"First Gerber product with HMO fortification + B. lactis BB-12 probiotic. High protein. Launched China 2025 — targets immune system support for weaning infants.",tags:["fibre","protein","gut","immune"],color:"#c8282a",icon:"🥣",year:"2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/a3b0ae63eba480d84b87cf363e4bba06f81092d2.jpg"},
+  {brand:"Danone / Aptamil",name:"Aptamil Nutribiotik 3",tagline:"Advanced biotic formula for toddlers — prebiotic GOS + probiotic LGG combination. Launched Italy Q2 2025. Part of Danone's biotics platform targeting gut-immune axis in 1–3 year olds.",tags:["gut","fibre","immune"],color:"#003d8f",icon:"🧪",year:"Q2 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/7afec2c23d01fff02e81dea6c9693f21cca0e80b.jpg"},
+  {brand:"Danone / Alpro Kids",name:"Alpro Kids Plant-Based Fortified Range",tagline:"Low sugar, low fat, 5 essential nutrients (calcium, vitamins D/B2/B12, protein). Europe-wide launch 2025. Targets flexitarian/vegan families — first major brand with clinical-grade nutrient profile in plant-based kids dairy.",tags:["plant","lowsugar","clean"],color:"#003d8f",icon:"🌱",year:"2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/c39082d2a8c2b47b81b178c62d92584bccab225f.jpg"},
+  {brand:"Morinaga",name:"Bifidobacterium Powder BB536",tagline:"50 billion live BB536 cells per stick. Hospital & clinic channel + mail-order Japan. Targets bowel regularity, gut microbiome in children and adults. BB536: 280+ clinical studies, FDA GRAS, FOSHU approved.",tags:["gut","immune"],color:"#e05a00",icon:"🦠",year:"June 2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/7a6272ddb49462214fb023d3839631da27676454.jpg"},
+  {brand:"Morinaga / Chil-kid",name:"Chil-kid Sucrose-Free (SE Asia)",tagline:"Kids growing-up milk — sucrose-free formulation, high calcium, vitamin D, M-63 probiotic. Malaysia & Vietnam expansion 2024–25. Addresses low-sugar parent demand in SE Asian premium segment.",tags:["lowsugar","gut","protein"],color:"#e05a00",icon:"🥛",year:"2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/a4a0a271f3178687e1700e412dcbe4b9e42b37a5.jpg"},
+  {brand:"Yakult",name:"Yakult Y1000 / Light Kids Format",tagline:"Reduced-calorie, reduced-sugar variant addressing HFSS regulatory pressure. 10B L. casei Shirota cells maintained. Lower sugar format for school-age children. Singapore + Japan rollout.",tags:["lowsugar","gut"],color:"#e30022",icon:"🍶",year:"2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/2923c1192899b0e3ade2e023cd01ff7002a704a9.jpg"},
+  {brand:"Arla / Nutrilac",name:"Nutrilac MFGM Kids Concept",tagline:"Milk fat globule membrane (MFGM) — complex lipids + whey proteins supporting brain development. Arla ingredients concept for kids UHT beverages showcased FiE 2025. Clean-label, no additives.",tags:["cognitive","clean","protein"],color:"#f7a800",icon:"🧠",year:"FiE 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/f127701c5e0cfcf7e7c3f0a054aa95ee6a5a0056.jpg"},
+  {brand:"Arla Foods Ingredients",name:"Organic Kids Protein Pouches",tagline:"Nutrilac organic milk protein in squeezable yogurt pouches — stable viscosity, reduced acidity for kids taste. Source of protein + calcium claim. Clean-label, organic certified. China premium kids snack.",tags:["protein","clean","carbon"],color:"#f7a800",icon:"🥤",year:"2023–24",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/ee953f7cf27dbe9ffdd940e097819a178c17eee7.jpg"},
+  {brand:"FrieslandCampina / Friso",name:"Friso Gold HMO Stage 3",tagline:"Growing-up milk with 2-FL HMO + prebiotic GOS, supporting gut microbiome and immunity. Designed for 1–3 year olds. Rolled out Asia Pacific 2024. Specialized Nutrition top growth H1 2025.",tags:["fibre","gut","immune"],color:"#4a9d6f",icon:"🐄",year:"2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/9d96eb03522eec0b9517718c0a5a9f15febfbc28.jpg"},
+  {brand:"Mengniu / Shiny Meadow",name:"Shiny Meadow HMO Kids Milk",tagline:"First mainstream China kids milk with 5 HMO types. Launched H1 2025. Fast NPD — concept to shelf in under 9 months. Lactoferrin + probiotic. Targets premium urban parents with science credentials.",tags:["fibre","gut","immune","protein"],color:"#c0392b",icon:"🇨🇳",year:"H1 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/84f9ce54bcc52173b11567da2987632fdd64327c.jpg"},
+  {brand:"H&H / Biostime",name:"Biostime SN-2 BIO Plus HMO",tagline:"Super-premium formula with HMO + B. longum probiotic — highest HMO count in China IMF market. AI-driven recommendation via Xiaohongshu. BNC segment +44.3% Q1 2025. 15.6% super-premium China IMF share.",tags:["fibre","gut","immune","cognitive"],color:"#c0392b",icon:"💡",year:"2024–25",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/7a6272ddb49462214fb023d3839631da27676454.jpg"}
+];
+
+const aProducts = [
+  {brand:"Abbott",name:"Ensure Max Protein 2-in-1 Muscle",tagline:"30g protein + 1.5g CaHMB — clinically proven to reduce muscle loss. First Ensure with HMB for sarcopenia prevention. Targets 60+ active aging. GLP-1 companion positioning.",tags:["protein","muscle","glp1"],color:"#1a4fa0",icon:"🏋️",year:"Dec 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/7f99c8c97245f3348ee8cb6c0b67d781a45c3f90.jpg"},
+  {brand:"Abbott",name:"Ensure Max Protein 42g",tagline:"42g complete protein per shake + 23 vitamins & minerals + 2 electrolytes. Targets active adults and resistance training. 2g sugar, 220 calories. Explicit GLP-1 companion muscle maintenance.",tags:["protein","muscle","glp1"],color:"#1a4fa0",icon:"💪",year:"Dec 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/7f99c8c97245f3348ee8cb6c0b67d781a45c3f90.jpg"},
+  {brand:"Abbott",name:"Protality High-Protein Shake",tagline:"Fast + slow digesting protein blend — feeds muscles for up to 7 hours. First product explicitly positioned for adults on weight-loss journeys (GLP-1 adjacent). Walmart/Amazon/Kroger nationwide rollout.",tags:["protein","glp1","muscle"],color:"#1a4fa0",icon:"⚡",year:"2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/d57d678386b8f9c7d17a050899f821822ccc7a4d.jpg"},
+  {brand:"Danone / Activia",name:"Activia Proactive (0g Added Sugar)",tagline:"10g protein + 0g added sugar + no sweeteners + no gelatine/carrageenan. Danone response to GLP-1 consumers needing nutrient-dense, fibre-rich products. Core Activia sugar reduced 3g/cup simultaneously.",tags:["protein","gut","lowsugar","glp1","clean"],color:"#003d8f",icon:"🫙",year:"2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/d96cbb7a837caae6ddca0fe5bf494c475c7f1feb.jpg"},
+  {brand:"Danone / Alpro",name:"Alpro Meal to Go (Plant Protein RTD)",tagline:"500ml meal replacement: 20g plant protein (soy+oat), fibre, omega-3, 26 vitamins & minerals, no artificial sweeteners. Europe-wide 2026. GLP-1 / weight management positioning.",tags:["protein","plant","fibre","glp1","clean"],color:"#003d8f",icon:"🌿",year:"Early 2026",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/78638b1778e10e8287aec235738396acfcb62089.jpg"},
+  {brand:"Danone / Oikos",name:"Oikos Protein Shake RTD",tagline:"US launch Q2 2025 — high-protein RTD yogurt drink targeting fitness enthusiasts and GLP-1 users. Double-digit category growth. Direct entry into the RTD protein shake market with live probiotic cultures.",tags:["protein","gut","glp1"],color:"#003d8f",icon:"🥛",year:"Q2 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/95511faa65c50f405a929c68b0799d85c755d5e1.jpg"},
+  {brand:"Morinaga",name:"Puresu Fermented Vinegar + BB536",tagline:"Japan first: acetic acid + bifidobacteria on pack — reduces fatigue + belly fat + improves gut. 3-in-1 functional food. BB536 + acetic acid fermented from whey. Japan April 2024.",tags:["gut","clean","fibre"],color:"#f7a800",icon:"🍵",year:"April 2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/7a6272ddb49462214fb023d3839631da27676454.jpg"},
+  {brand:"Morinaga",name:"Bifidus Yogurt Bone Density Drink",tagline:"BB536 + maltobionic acid — double care for bones and intestines. Maltobionic acid promotes calcium absorption & maintains bone density. Top health concern women 50+. Japan-wide March 2024.",tags:["gut","bone","clean"],color:"#f7a800",icon:"🦴",year:"March 2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/1084cf782ecfef24b272cf56f79a9adcc6dc2d94.jpg"},
+  {brand:"Morinaga",name:"Senior Milk Powder (BB536 + LAC-Shield)",tagline:"Complete senior nutrition: BB536 (gut + immune) + lactoferrin + LAC-Shield postbiotic. Selected as Japanese Space Food. Hospital / home delivery channel. Targets swallowing-safe nutrition for 70+ adults.",tags:["gut","immune","protein","muscle"],color:"#f7a800",icon:"🚀",year:"2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/0e2ac662b208cb5444c735a1459b8399f816e997.jpg"},
+  {brand:"Yakult",name:"Y1000 Reduced Sugar Variant",tagline:"New reduced-calorie, reduced-sugar variant of Japan premium 100B-cell probiotic. Addresses sugar content criticism while preserving L. casei Shirota efficacy. Japan + Singapore rollout 2025.",tags:["gut","lowsugar","immune"],color:"#e30022",icon:"🍶",year:"2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/2448b8394acd14051499236b4f967c704ed81271.jpg"},
+  {brand:"Arla Foods Ingredients",name:"Milky Spark Carbonated Whey Drink",tagline:"Whey protein in sparkling carbonated format — stable at low pH (Nutrilac CH-4560). Nutrition of milk + refreshment of sparkling water. No artificial sweeteners. Targets GLP-1 users wanting convenient protein.",tags:["protein","clean","glp1"],color:"#f7a800",icon:"💧",year:"FiE 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/f127701c5e0cfcf7e7c3f0a054aa95ee6a5a0056.jpg"},
+  {brand:"Arla Foods Ingredients",name:"High-Protein Transparent Drinking Yogurt",tagline:"25g protein per serving, drinking yogurt with hydrolyzed whey. Transparent appearance signals purity and clean-label. No added sugar. Suitable for 40+ adults wanting high-quality dairy protein.",tags:["protein","clean","lowsugar"],color:"#f7a800",icon:"🥛",year:"FiE 2025",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/ee953f7cf27dbe9ffdd940e097819a178c17eee7.jpg"},
+  {brand:"FrieslandCampina Ingredients",name:"Nutri Whey ProHeat (Clinical)",tagline:"Heat-stable whey protein via microparticulation — maintains stability under high-temperature processing for medical nutrition. Designed for clinical enteral feeds and hospital-grade adult nutrition.",tags:["protein","muscle"],color:"#4a9d6f",icon:"🔬",year:"Nov 2023",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/f127701c5e0cfcf7e7c3f0a054aa95ee6a5a0056.jpg"},
+  {brand:"Nestlé China",name:"Adult Milk Powder 40–60 (Mulberry + Tryptophan)",tagline:"Targets adults 40–60 in China: mulberry leaf extract (glycaemic support) + tryptophan (mood/sleep) + vitamin B complex + minerals. First Nestlé product explicitly targeting pre-diabetic metabolic health.",tags:["cognitive","lowsugar","bone"],color:"#c8282a",icon:"🌿",year:"March 2024",img:"https://pplx-res.cloudinary.com/image/upload/pplx_search_images/0dd3bc57552708b4d43fbe38ee8ebbf089212717.jpg"}
+];
+
+function renderProducts(containerId, products){
+  const el=document.getElementById(containerId); if(!el) return;
+  el.innerHTML = products.map(p=>{
+    const tagMap={protein:'protein',fibre:'fibre',gut:'gut',immune:'immune',cognitive:'cognitive',clean:'clean',lowsugar:'lowsugar',bone:'bone',carbon:'carbon',glp1:'glp1',plant:'plant',muscle:'muscle'};
+    const tagLabel={protein:'Protein',fibre:'Fibre/HMO',gut:'Gut Health',immune:'Immune',cognitive:'Cognitive',clean:'Clean Label',lowsugar:'Low Sugar',bone:'Bone Health',carbon:'Low Carbon',glp1:'GLP-1',plant:'Plant-Based',muscle:'Muscle Health'};
+    const tagHtml=p.tags.map(t=>`<span class="ptag ${tagMap[t]||''}">${tagLabel[t]||t}</span>`).join('');
+    const visualHtml = p.img
+      ? `<img src="${p.img}" alt="${p.name}" loading="lazy" width="280" height="170" onerror="this.parentNode.innerHTML='<div class=prod-visual-fallback>${p.icon}</div>'">`
+      : `<div class="prod-visual-fallback" style="background:${p.color}18">${p.icon}</div>`;
+    return `<div class="prod-card">
+      <div class="prod-visual">
+        ${visualHtml}
+        <div style="position:absolute;top:8px;right:8px;background:${p.color};color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:.03em">${p.year}</div>
+      </div>
+      <div class="prod-meta">
+        <div class="prod-brand" style="color:${p.color}">${p.brand}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-tagline">${p.tagline}</div>
+        <div class="prod-tags">${tagHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderProducts('k-prod-grid', kProducts);
+renderProducts('a-prod-grid', aProducts);
+
+/* ─ THEME ─ */
+(function(){
+  const t=document.querySelector('[data-theme-toggle]'),r=document.documentElement;
+  let d=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  r.setAttribute('data-theme',d);
+  t&&t.addEventListener('click',()=>{
+    d=d==='dark'?'light':'dark'; r.setAttribute('data-theme',d);
+    t.innerHTML=d==='dark'?
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>':
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  });
+})();
+</script>
+</body>
+</html>
